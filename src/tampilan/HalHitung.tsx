@@ -58,19 +58,38 @@ export function HalHitung() {
 
   return (
     <>
-      <header className="border-b border-line bg-field">
-        <div className="lebar flex min-h-[72px] items-center gap-3 py-3">
-          <Logo className="h-10 w-[35px] shrink-0 text-merek md:hidden" />
-          <div className="min-w-0">
-            <h1 className="text-[22px] leading-tight">Takar Ransum Unggas</h1>
-            <p className="text-sm text-soft [overflow-wrap:anywhere]">
-              {formula ? <>Formula terbuka: <b className="text-ink">{formula.nama}</b>{meja.kotor ? ' (ada perubahan belum disimpan)' : ''}</> : 'Ayaka Farm'}
-            </p>
-          </div>
+      <header className="lebar flex items-center gap-3 pt-5 md:pt-8">
+        <Logo className="h-10 w-[35px] shrink-0 text-merek md:hidden" />
+        <div className="min-w-0">
+          <h1>Takar Ransum Unggas</h1>
+          <p className="mt-0.5 text-sm text-soft [overflow-wrap:anywhere]">
+            {formula ? <>Formula terbuka: <b className="text-ink">{formula.nama}</b>{meja.kotor ? ' (ada perubahan belum disimpan)' : ''}</> : 'Ayaka Farm'}
+          </p>
         </div>
       </header>
       <section className="pt-4 md:pt-6">
-        <div className="lebar grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="lebar grid gap-4 dua:grid-cols-2 dua:items-start dua:gap-5">
+          <div className="malam relative min-w-0 overflow-hidden rounded-2xl p-5 md:p-7 dua:col-span-2">
+            <Logo className="pointer-events-none absolute -top-10 -right-14 h-[360px] w-[313px] text-white/4 md:right-0" />
+            <div className="relative">
+              <h2 className="text-base font-semibold tracking-normal text-soft">Hasil hitungan</h2>
+              {!h.galat && (
+                <dl className="mt-3 grid grid-cols-2 items-end gap-x-5 gap-y-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                  {[[rupiah(h.rp), 'per kg pakan'], [nf(h.perHari, 1) + ' kg', 'kebutuhan per hari'], [rupiah(h.perHari * h.rp), 'biaya per hari']].map(([n, l], i) => (
+                    <div key={l} className={`flex flex-col-reverse justify-end ${i ? 'border-t border-line pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-5' : 'col-span-2 md:col-span-1'}`}><dt className="mt-1 text-sm text-soft">{l}</dt><dd className={`leading-none font-semibold tracking-[-0.03em] tabular-nums [overflow-wrap:anywhere] ${i ? (n.length > 12 ? 'md:text-xl' : 'text-xl min-[390px]:text-[23px]') : 'text-[52px] md:text-[60px]'}`}>{n}</dd></div>
+                  ))}
+                </dl>
+              )}
+              <div role="status" data-testid="status" className="mt-5 border-t border-line pt-4">
+                {h.memenuhi
+                  ? <p className="flex gap-2 font-semibold"><Centang />{h.pesan}</p>
+                  : <p className="awas">{h.pesan}</p>}
+                {h.memenuhi && h.nutrisi.some((n) => n.belumVerifikasi) && <p className="mt-1 text-sm text-soft">Sebagian target adalah acuan umum dan belum terverifikasi.</p>}
+              </div>
+              {h.tinggiKalsium && <p className="awas mt-3">{PERINGATAN_KALSIUM}</p>}
+              {contoh && <p className="mt-1 text-sm text-soft">Biaya ini masih memakai <b className="text-ink">harga contoh</b>. <a className="tautan" href="#/bahan">Isi harga Anda</a></p>}
+            </div>
+          </div>
           <div className="panel">
             <h2>Data ternak</h2>
             <div className="pilihan mt-3 grid-cols-2" role="group" aria-label="Jenis unggas">
@@ -121,25 +140,7 @@ export function HalHitung() {
             {minggu && k.gram === (gramMinggu ?? fase[2]) && <p className="mt-1 text-sm">Jumlah makan: {sumberMakan(k.f, k.minggu)}</p>}
             {!minggu && k.gram === fase[2] && <p className="mt-1 text-sm">Jumlah makan bawaan adalah acuan umum. <TandaRagu /></p>}
           </div>
-          <div className="panel overflow-hidden">
-            <h2>Hasil hitungan</h2>
-            {!h.galat && (
-              <dl className="-mx-4 mt-3 grid grid-cols-2 gap-x-4 gap-y-3 bg-kepala px-4 py-4 text-di-kepala md:-mx-6 md:px-6">
-                {[[rupiah(h.rp), 'per kg pakan'], [nf(h.perHari, 1) + ' kg', 'kebutuhan per hari'], [rupiah(h.perHari * h.rp), 'biaya per hari']].map(([n, l], i) => (
-                  <div key={l} className={`flex flex-col-reverse justify-end ${i ? '' : 'col-span-2'}`}><dt className="text-sm">{l}</dt><dd className={`leading-tight font-bold tabular-nums ${i ? 'text-[22px]' : 'text-[40px]'}`}>{n}</dd></div>
-                ))}
-              </dl>
-            )}
-            <div role="status" data-testid="status" className="mt-4">
-              {h.memenuhi
-                ? <p className="flex gap-2 font-bold"><Centang />{h.pesan}</p>
-                : <p className="awas">{h.pesan}</p>}
-              {h.memenuhi && h.nutrisi.some((n) => n.belumVerifikasi) && <p className="mt-1 text-sm text-soft">Sebagian target adalah acuan umum dan belum terverifikasi.</p>}
-            </div>
-            {h.tinggiKalsium && <p className="awas mt-3">{PERINGATAN_KALSIUM}</p>}
-            {contoh && <p className="mt-2 text-sm">Biaya ini masih memakai <b>harga contoh</b>. <a className="tautan" href="#/bahan">Isi harga Anda</a></p>}
-            {!h.galat && <div className="mt-4 border-t border-line pt-4"><Komposisi hasil={h} /></div>}
-          </div>
+          {!h.galat && <div className="panel"><Komposisi hasil={h} /></div>}
         </div>
       </section>
 
@@ -159,7 +160,7 @@ export function HalHitung() {
         {nolHarga.length > 0 && <p className="awas">Harga belum diisi: {nolHarga.map((b) => b.n).join(', ')}. Biaya belum benar.</p>}
       </div>
 
-      <section className="lebar grid gap-4 py-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+      <section className="lebar grid gap-4 py-4 dua:grid-cols-2 dua:items-start dua:gap-5">
         <div className="panel">
           <h2>Takaran campuran</h2>
           <div className="pilihan my-3 grid-cols-2" role="group" aria-label="Cara menghitung">
@@ -175,7 +176,7 @@ export function HalHitung() {
                   <tr key={b.id}>
                     <td className="[overflow-wrap:anywhere]">
                       <div className="flex gap-2.5">
-                        <i className="mt-1.5 size-3 shrink-0 rounded-sm" style={{ background: b.c }} />
+                        <i className="mt-1.5 size-3 shrink-0 rounded-full" style={{ background: b.c }} />
                         <div className="min-w-0"><span className="font-medium">{b.n}</span><div className="text-sm text-soft">{nf(h.pct[i], 2)}%{b.contoh && <> <TandaContoh /></>}</div></div>
                       </div>
                     </td>

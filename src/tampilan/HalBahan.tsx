@@ -33,7 +33,7 @@ function Baris({ b, onHapus }: { b: Bahan; onHapus: () => void }) {
     <li className="border-b border-line py-2">
       <div className="grid grid-cols-[minmax(0,1fr)_128px] items-center gap-x-3">
         <label className="flex min-h-12 cursor-pointer items-center gap-3">
-          <input type="checkbox" className="size-6 shrink-0 accent-utama" checked={b.on} onChange={(e) => ubahBahan(b.id, { on: e.target.checked })} />
+          <input type="checkbox" className="size-6 shrink-0 accent-merek" checked={b.on} onChange={(e) => ubahBahan(b.id, { on: e.target.checked })} />
           <span className={`min-w-0 [overflow-wrap:anywhere] ${b.on ? 'font-medium' : 'text-soft'}`}>{b.n}</span>
         </label>
         <Angka tampilLabel={false} awalan="Rp" label={`Harga ${b.n} per kg`} ribuan nilai={b.rp} onUbah={(rp) => ubahHarga(b, rp)} />

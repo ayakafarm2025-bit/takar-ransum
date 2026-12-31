@@ -22,7 +22,7 @@ export function HalBelanja() {
   return (
     <>
       <Judul>Daftar belanja</Judul>
-      <div className="lebar grid gap-4 py-4 md:py-6 lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="lebar grid gap-4 py-4 md:py-6 dua:grid-cols-2 dua:items-start dua:gap-5">
         <div className="panel">
         <label className="block text-sm font-medium">Formula
           <select className="kotak" value={p.kunci} onChange={(e) => setKunci(e.target.value)}>
