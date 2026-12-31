@@ -1,6 +1,7 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import type { Tema } from '../simpan/db'
 import { Judul } from './Dasar'
+import { tanggal } from '../lib/format'
 import { useAplikasi, type Halaman } from './konteks'
 import { pasangAplikasi } from './pasang'
 
@@ -12,7 +13,8 @@ const MENU: [Halaman, string, string][] = [
 const TEMA: [Tema, string][] = [['ikut', 'Ikut HP'], ['terang', 'Terang'], ['gelap', 'Gelap']]
 
 export function HalLainnya() {
-  const { tema, setTema } = useAplikasi()
+  const { tema, setTema, cariVersi } = useAplikasi()
+  const [mencari, setMencari] = useState(false)
   const pasang = useSyncExternalStore(pasangAplikasi.langganan, pasangAplikasi.baca)
   return (
     <>
@@ -33,6 +35,9 @@ export function HalLainnya() {
           : pasang === 'siap' ? <button className="tombol utama" onClick={() => void pasangAplikasi.minta()}>Pasang aplikasi</button>
           : <p>Buka halaman ini di Chrome, tekan tombol menu titik tiga di kanan atas, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p>}
         <p className="mt-2 text-soft">Setelah dibuka sekali dengan internet, aplikasi bisa dipakai tanpa internet. Data Anda hanya tersimpan di HP ini.</p></section>
+        <section className="panel"><h2 className="mb-3">Versi aplikasi</h2>
+        <p className="mb-3">Versi {tanggal(__DIBANGUN__)}, pukul {new Date(__DIBANGUN__).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</p>
+        <button className="tombol" disabled={mencari} onClick={() => { setMencari(true); void cariVersi().finally(() => setMencari(false)) }}>{mencari ? 'Memeriksa…' : 'Periksa versi baru'}</button></section>
         <p><a href="./privasi.html" className="tautan">Kebijakan privasi</a></p>
       </div></div>
     </>

@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   base: './', // bisa diunggah ke alamat utama maupun subfolder
+  define: { __DIBANGUN__: JSON.stringify(new Date().toISOString()) },
   build: { target: 'es2022' },
   plugins: [
     react(),

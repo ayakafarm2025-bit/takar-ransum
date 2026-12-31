@@ -15,6 +15,7 @@ import { HalLainnya } from './HalLainnya'
 import { HalPanduan } from './HalPanduan'
 import { Dialog, Merek } from './Dasar'
 import { Konteks, type Aplikasi, type Halaman } from './konteks'
+import { pantauVersi, periksaVersi } from './versi'
 
 const ISI: Record<Halaman, () => ReactNode> = {
   hitung: HalHitung, bahan: HalBahan, formula: HalFormula, belanja: HalBelanja,
@@ -45,7 +46,10 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
   const semuaHarga = useLiveQuery(() => db.harga.toArray(), [])
   const hargaBaru = useMemo(() => terbaru(semuaHarga ?? []), [semuaHarga])
   const hasil = useMemo(() => hitung(meja.kerja, ringkas), [meja.kerja])
-  const { needRefresh: [adaBaru, setAdaBaru], updateServiceWorker } = useRegisterSW()
+  const [daftarSW, setDaftarSW] = useState<ServiceWorkerRegistration>()
+  const { needRefresh: [adaBaru, setAdaBaru], updateServiceWorker } = useRegisterSW({ onRegisteredSW: (_, r) => setDaftarSW(r) })
+
+  useEffect(() => (daftarSW ? pantauVersi(daftarSW) : undefined), [daftarSW])
 
   useEffect(() => { simpanMeja(meja).then(() => setGagal(false), () => setGagal(true)) }, [meja])
   useEffect(() => {
@@ -78,6 +82,11 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
       meja, kerja: meja.kerja, hasil, hargaBaru, tema, setMeja, ubah, ubahBahan, kabari,
       setTema: (t) => { aturTema(t); simpanTema(t).catch(() => setGagal(true)) },
       ubahHarga: (b, rp) => { ubahBahan(b.id, { rp, contoh: false }); catatHarga(b, rp).catch(() => setGagal(true)) },
+      cariVersi: async () => {
+        const x = await periksaVersi(daftarSW)
+        if (x === 'baru') setAdaBaru(true)
+        else kabari(x === 'terbaru' ? 'Aplikasi sudah versi terbaru.' : 'Belum bisa memeriksa. Pastikan ada internet, lalu coba lagi.')
+      },
       buka: (h) => { location.hash = '/' + h },
       cetak: (isi, judul) => {
         flushSync(() => setLembar(isi))
@@ -91,7 +100,7 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
           .then(() => kabari('Tersalin. Tempel di WhatsApp.')).catch(() => setSalin(t))
       },
     }
-  }, [meja, hasil, hargaBaru, tema, kabari])
+  }, [meja, hasil, hargaBaru, tema, kabari, daftarSW, setAdaBaru])
 
   const Isi = ISI[hal]
   return (
