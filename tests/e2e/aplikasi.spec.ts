@@ -115,6 +115,39 @@ test('bahan dipakai dan tidak dipakai terpisah, bahan baru tanpa harga tidak lan
   await expect(page.getByText('Ampas tahu', { exact: true })).toHaveCount(0)
 })
 
+test('nutrisi tampil per kotak dengan status, selisih, dan tanda belum terverifikasi', async ({ page }) => {
+  await buka(page)
+  const kotak = page.locator('#nutrisi li')
+  const isi = (n: string) => kotak.filter({ hasText: n }).first()
+  const ringkasan = page.getByTestId('ringkasan-nutrisi')
+  await expect(kotak).toHaveCount(8)
+  await expect(ringkasan).toContainText('7 dari 7')
+  await expect(ringkasan).toContainText('Semua nutrisi cukup')
+  await expect(isi('Protein kasar')).toHaveText('Protein kasar16,5%min 16,5Cukup ')
+  await expect(isi('Serat kasar')).toContainText('maks 7,0')
+  await expect(isi('Kalsium')).toContainText('3,25–4,25')
+  await expect(isi('Fosfor tersedia')).toContainText('belum terverifikasi')
+  await expect(isi('Lisin')).not.toContainText('belum terverifikasi')
+  await page.getByRole('button', { name: 'Atur sendiri' }).click()
+  const kg = { 'Jagung giling': '44,4', 'Dedak / bekatul': '24', 'Bungkil kedelai': '11,2', 'Minyak sawit': '2,8', 'Tepung batu (kapur pakan)': '10,2', DCP: '0,5', 'DL-metionin': '0,1', 'L-lisin HCl': '0,05' }
+  for (const [n, x] of Object.entries(kg)) await page.getByLabel('Kg ' + n, { exact: true }).fill(x)
+  await expect(isi('Protein kasar')).toContainText('Kurang 1,5%')
+  await expect(isi('Kalsium')).toContainText('Berlebih 0,15%')
+  await expect(ringkasan).toContainText('5 dari 7')
+  await expect(ringkasan).toContainText('Kurang: protein kasar')
+  await expect(ringkasan).toContainText('Berlebih: kalsium')
+  for (const width of [360, 768, 941, 1198]) {
+    await page.setViewportSize({ width, height: 755 })
+    await periksaTataLetak(page)
+    expect(await kotak.evaluateAll((x) => x.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent))).toEqual([])
+  }
+  await page.getByText('Ubah target nutrisi').click()
+  await periksaTataLetak(page)
+  await page.getByLabel('Kg Jagung giling', { exact: true }).fill('300')
+  await expect(ringkasan).toContainText(/\d nutrisi kurang/)
+  await periksaTataLetak(page)
+})
+
 test('target tidak tercapai menyebut nutrisinya, batas mustahil memberi pesan', async ({ page }) => {
   await buka(page, 'bahan')
   for (const b of ['Bungkil kedelai', 'Tepung ikan']) await page.getByRole('checkbox', { name: b }).click()

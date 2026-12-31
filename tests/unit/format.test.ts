@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 import { bacaAngka, berat, hariIni, nf, rupiah, tulisAngka } from '../../src/lib/format'
-import { bahanAwal } from '../../src/mesin/data'
-import { hitung, kerjaAwal } from '../../src/mesin/hitung'
-import { daftarBelanja, teksFormula } from '../../src/mesin/ringkas'
+import { bahanAwal, T, type JenisTernak, type KodeNutrisi } from '../../src/mesin/data'
+import { hitung, kerjaAwal, type NilaiNutrisi } from '../../src/mesin/hitung'
+import { daftarBelanja, letakNilai, teksFormula, teksSelisih } from '../../src/mesin/ringkas'
 
 it('format Indonesia', () => {
   expect(rupiah(6311.67)).toBe('Rp6.312')
@@ -33,4 +33,33 @@ it('teks WhatsApp memuat peringatan dan tanda harga contoh', () => {
   expect(t).toContain('Rp6.287/kg (sebagian memakai harga contoh)')
   expect(t).toContain('Jangan diberikan ke ternak muda atau pedaging')
   expect(t).toContain('belum terverifikasi: fosfor tersedia')
+})
+
+const nutrisi = (k: KodeNutrisi, nilai: number, lo: number, hi: number, ket: NilaiNutrisi['ket']): NilaiNutrisi => ({ k, nilai, lo, hi, ket, ok: ket === 'cukup', belumVerifikasi: false })
+it('selisih nutrisi memakai satuannya dan tidak pernah tertulis nol', () => {
+  expect(teksSelisih(nutrisi('pk', 14.96, 16.5, 0, 'kurang'))).toBe('1,5%')
+  expect(teksSelisih(nutrisi('em', 2564.4, 2700, 0, 'kurang'))).toBe('136 kkal/kg')
+  expect(teksSelisih(nutrisi('ca', 4.4, 3.25, 4.25, 'berlebih'))).toBe('0,15%')
+  expect(teksSelisih(nutrisi('p', 0.3462, 0.35, 0, 'kurang'))).toBe('0,004%')
+  expect(teksSelisih(nutrisi('pk', 16.5, 16.5, 0, 'cukup'))).toBe('')
+  expect(teksSelisih(nutrisi('sk', 5, 0, 0, 'berlebih'))).toBe('') // batasnya tidak diatur
+})
+it('titik nutrisi berada di daerah aman hanya bila nilainya cukup', () => {
+  const cek = (n: NilaiNutrisi) => {
+    const x = letakNilai(n)
+    const dalam = x >= (n.lo ? 30 : 0) && x <= (n.hi ? 70 : 100)
+    expect([n.k, n.nilai, x >= 3 && x <= 97, dalam]).toEqual([n.k, n.nilai, true, n.ok])
+  }
+  const CAMPURAN: (Record<string, number> | null)[] = [null, { jagung: 60, kapur: 40 }, { jagung: 100 }, { sbm: 70, kapur: 8, dedak: 22 }, { minyak: 100 }]
+  let gagal = 0
+  for (const a of Object.keys(T) as JenisTernak[]) T[a].f.forEach((p, f) => {
+    const k = kerjaAwal(bahanAwal(p[3]), a, f)
+    for (const kg of CAMPURAN)
+      for (const n of hitung(kg ? { ...k, mode: 'manual', kg } : k).nutrisi) { cek(n); if (!n.ok) gagal++ }
+  })
+  expect(gagal).toBeGreaterThan(100)
+  // Batas yang sama, terbalik, atau tidak diatur tidak boleh menghasilkan letak yang rusak
+  cek(nutrisi('ca', 1, 1, 1, 'cukup')); cek(nutrisi('ca', 0.5, 1, 1, 'kurang')); cek(nutrisi('ca', 2, 1, 1, 'berlebih'))
+  cek(nutrisi('ca', 1, 1.2, 0.9, 'kurang'))
+  expect(letakNilai(nutrisi('sk', 5, 0, 0, 'berlebih'))).toBe(50)
 })

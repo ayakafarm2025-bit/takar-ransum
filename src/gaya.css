@@ -5,15 +5,15 @@
 @import '@fontsource/manrope/latin-700.css';
 
 /* Oranye #d8790e diambil dari logo Ayaka Farm.
-   malam: menu, gelap di kedua tema. utama: tombol dan pilihan aktif. aksen: oranye untuk teks. isian: bidang di dalam panel. red: hanya untuk peringatan. */
+   malam: menu, gelap di kedua tema. utama: tombol dan pilihan aktif. aksen: oranye untuk teks. isian: bidang di dalam panel. ok-muda: daerah aman di garis nutrisi. red: hanya untuk peringatan. */
 :root {
   color-scheme: light; --bg: #f4f3f2; --field: #fff; --isian: #f7f5f3; --ink: #1d1a18; --soft: #6b645f; --line: #e7e3df; --tepi: #8f8780;
-  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --batang: #efd9bf; --ok: #1f7a45; --red: #b3261e; --red-muda: #fbeceb; --tanda: #f4ece2; --di-tanda: #6b4a1f;
+  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --batang: #efd9bf; --ok: #1f7a45; --ok-muda: #b7d4c3; --red: #b3261e; --red-muda: #fbeceb; --tanda: #f4ece2; --di-tanda: #6b4a1f;
   --bayang: 0 1px 2px rgb(29 26 24 / 0.04), 0 12px 32px -16px rgb(29 26 24 / 0.14);
 }
 :root[data-tema='gelap'] {
   color-scheme: dark; --bg: #121110; --field: #1c1a19; --isian: #262321; --ink: #f6f3f0; --soft: #aea69f; --line: #322e2b; --tepi: #857c75;
-  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f5a24c; --batang: #5a3c1f; --ok: #63c790; --red: #ff9d90; --red-muda: #3a1c1a; --tanda: #3a2b1c; --di-tanda: #ecc793; --bayang: none;
+  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f5a24c; --batang: #5a3c1f; --ok: #63c790; --ok-muda: #33513f; --red: #ff9d90; --red-muda: #3a1c1a; --tanda: #3a2b1c; --di-tanda: #ecc793; --bayang: none;
 }
 
 :root {
@@ -23,7 +23,7 @@
 
 @theme inline {
   --color-bg: var(--bg); --color-field: var(--field); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-tepi: var(--tepi);
-  --color-malam: var(--malam); --color-isian: var(--isian); --color-batang: var(--batang); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok);
+  --color-malam: var(--malam); --color-isian: var(--isian); --color-batang: var(--batang); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok); --color-ok-muda: var(--ok-muda);
   --color-red: var(--red); --color-red-muda: var(--red-muda); --color-tanda: var(--tanda); --color-di-tanda: var(--di-tanda);
   --font-sans: Manrope, system-ui, sans-serif;
 }
