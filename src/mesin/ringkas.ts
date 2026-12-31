@@ -1,11 +1,11 @@
 import { berat, nf, rupiah } from '../lib/format'
-import { faseUntuk, NK, NN, T } from './data'
+import { namaFase, NK, NN, T } from './data'
 import { calc, type Hasil, type Kerja } from './hitung'
 import { catatanTernak } from './strain'
 
 export const PERINGATAN_KALSIUM = 'Pakan fase prelayer dan bertelur tinggi kalsium. Jangan diberikan ke ternak muda atau pedaging.'
 export const desimal = (k: (typeof NK)[number]) => (k === 'em' ? 0 : k === 'pk' || k === 'sk' ? 1 : 2)
-export const judul = (k: Kerja) => `${T[k.a].n}${k.strain?.trim() ? ` (${k.strain.trim()})` : ''}, ${faseUntuk(k)[0]}`
+export const judul = (k: Kerja) => `${T[k.a].n}${k.strain?.trim() ? ` (${k.strain.trim()})` : ''}, ${namaFase(k)}`
 export const adaHargaContoh = (h: Hasil) => h.on.some((b, i) => b.contoh && h.pct[i] > 0.0004)
 
 export interface BarisBelanja { id: string; n: string; kg: number; rp: number; contoh: boolean }
@@ -27,7 +27,7 @@ export function teksFormula(k: Kerja, h: Hasil, nama?: string) {
   const isi = h.on.flatMap((b, i) => (h.pct[i] > 0.0004 ? [`- ${b.n}: ${berat((h.pct[i] * h.total) / 100)}`] : []))
   const ragu = n.filter((x) => x.belumVerifikasi).map((x) => NN[x.k][0].toLowerCase())
   return [
-    `*Ransum ${T[k.a].n}* (${faseUntuk(k)[0]})`,
+    `*Ransum ${T[k.a].n}* (${namaFase(k)})`,
     ...(k.strain?.trim() ? [`Jenis: ${k.strain.trim()}`] : []),
     ...(nama ? [nama] : []),
     `${nf(h.total, 1)} kg`, '', ...isi, '',

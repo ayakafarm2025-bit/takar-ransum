@@ -166,6 +166,8 @@ export function campuranOtomatis(on: Bahan[], t: number[]): number[] {
 }
 
 export interface Kerja {
+  /** Minggu umur di dalam fase, bila dipilih (lihat MINGGU) */
+  minggu?: number
   a: JenisTernak; f: number; ekor: number; gram: number; batch: number
   t: number[]; b: Bahan[]; mode: 'auto' | 'manual'; kg: Record<string, number>
   /** Strain atau rumpun, hanya keterangan. Tidak ada pada data lama. */

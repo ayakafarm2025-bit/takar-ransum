@@ -56,9 +56,26 @@ export const URUTAN: Record<JenisTernak, number[]> = { petelur: [0, 3, 1, 4, 2, 
 /** Fase yang dipilih saat jenis ternak diganti */
 export const FASE_AWAL: Record<JenisTernak, number> = { petelur: 2, kub: 2, itik: 2, bebek: 1 }
 
+/**
+ * Jumlah makan ayam kampung per minggu umur: [minggu, gram/ekor/hari], menurut nomor fase.
+ * Target nutrisi tidak ikut berubah, karena sumbernya hanya memberi angka per fase.
+ * Minggu 1–4: Buku Saku Ayam KUB BPTP Sumatera Utara hal. 9. Minggu 5–24: Juknis BPTP Riau (2021) hal. 8 dan 10,
+ * mengutip Iskandar (2017). MINGGU_AKHIR berarti umur itu ke atas dan memakai angka fase Bertelur.
+ */
+export const MINGGU: Partial<Record<JenisTernak, [number, number][][]>> = {
+  kub: [
+    [[1, 5], [2, 10], [3, 15], [4, 20]],
+    [[5, 32], [6, 37], [7, 42], [8, 47], [9, 50], [10, 55], [11, 60], [12, 65], [13, 65], [14, 65], [15, 65], [16, 65], [17, 65], [18, 70], [19, 80], [20, 80]],
+    [[21, 80], [22, 82], [23, 83], [24, 85], [25, 90]],
+  ],
+}
+export const MINGGU_AKHIR = 25
+export const SUMBER_MINGGU = ['Buku Saku Ayam KUB, BPTP Sumatera Utara', 'Juknis Budidaya Ayam KUB, BPTP Riau (2021)', 'Juknis Budidaya Ayam KUB, BPTP Riau (2021)']
+export const namaMinggu = (m: number) => (m === MINGGU_AKHIR ? `Minggu ke-${m} dan seterusnya` : `Minggu ke-${m}`)
+
 /** Versi acuan yang dicatat di formula. Formula tanpa catatan ini berasal dari acuan lama. */
 export const VERSI_ACUAN = 2
-interface Rujukan { a: JenisTernak; f: number; t: number[]; acuan?: number }
+interface Rujukan { a: JenisTernak; f: number; t: number[]; acuan?: number; minggu?: number }
 const sama = (x: number[], y: number[]) => x.every((v, i) => v === y[i])
 /** Benar bila formula masih memakai acuan sebelum SNI. */
 export const acuanLama = (k: Rujukan) => k.acuan !== VERSI_ACUAN && !sama(k.t, T[k.a].f[k.f][1])
@@ -68,6 +85,12 @@ export function faseUntuk(k: Rujukan): Fase {
   // Starter ayam kampung sempat memakai lisin 0,90 dengan umur yang sudah baru
   if (k.a === 'kub' && k.f === 0 && k.t[0] === 20 && k.t[6] === .9) return T.kub.f[0]
   return LAMA[k.a].f[k.f] ?? T[k.a].f[k.f]
+}
+
+/** Nama fase, atau nama fase dengan minggu umurnya bila dipilih. */
+export function namaFase(k: Rujukan): string {
+  const n = faseUntuk(k)[0]
+  return k.minggu ? `${n.split(', ')[0]}, ${namaMinggu(k.minggu).toLowerCase()}` : n
 }
 
 // Batas maks: [ayam starter, grower, bertelur, itik starter, grower, bertelur]

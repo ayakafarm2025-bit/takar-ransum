@@ -1,4 +1,4 @@
-import { T, type Bahan, VERSI_ACUAN } from '../mesin/data'
+import { MINGGU, T, type Bahan, VERSI_ACUAN } from '../mesin/data'
 import type { Kerja } from '../mesin/hitung'
 import { db, mejaAwal, type CatatanHarga, type Formula, type Meja, type Tema } from './db'
 
@@ -42,6 +42,7 @@ function bacaKerja(x: unknown): Kerja {
   if (!Object.hasOwn(T, a)) salah('jenis ternak')
   const f = angka(k.f, 'fase')
   if (!T[a].f[f]) salah('fase')
+  if (k.minggu !== undefined && !MINGGU[a]?.[f]?.some(([m]) => m === k.minggu)) salah('minggu umur')
   const t = daftar(k.t, 'target').map((y) => angka(y, 'target'))
   if (t.length !== 8) salah('target')
   const b = daftar(k.b, 'bahan').map(bacaBahan)
@@ -51,6 +52,7 @@ function bacaKerja(x: unknown): Kerja {
     ...(k.strain === undefined ? {} : { strain: teks(k.strain, 'nama strain', 40) }),
     ...(k.strainSendiri === true ? { strainSendiri: true } : {}),
     ...(k.acuan === VERSI_ACUAN ? { acuan: VERSI_ACUAN } : {}),
+    ...(k.minggu === undefined ? {} : { minggu: angka(k.minggu, 'minggu umur') }),
     mode: k.mode === 'manual' ? 'manual' : 'auto',
     kg: Object.fromEntries(Object.entries(obj(k.kg, 'takaran')).map(([i, y]) => [i, angka(y, 'takaran')])),
   }

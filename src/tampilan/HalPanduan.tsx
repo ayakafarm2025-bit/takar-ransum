@@ -50,6 +50,7 @@ export function HalPanduan() {
           <h2 className="mb-2">Asal angka</h2>
           <p>Tautan berikut memerlukan internet.</p>
           <p>Ayam kampung (memakai acuan ayam KUB): Juknis Budidaya Ayam KUB BPTP Riau (2021), Buku Saku Ayam KUB BPTP Sumatera Utara, dan bimtek Puslitbangnak (2021). Angka grower dan bertelur adalah kadar gizi ransum contoh, bukan batas minimum SNI.</p>
+          <p>Jumlah makan ayam kampung per minggu: minggu 1–4 dari Buku Saku BPTP Sumatera Utara, minggu 5–24 dari Juknis BPTP Riau. Mulai minggu 25 dipakai 90 gram, sama dengan angka fase Bertelur. Sumbernya tidak memberi target nutrisi per minggu.</p>
           <p>Fosfor, serat, dan kalsium maksimum ayam kampung, serta batas bahan ayam: <a className={tautan} href="https://jatim.brmp.pertanian.go.id/storage/assets/uploads/file/RGq9M04zJbCQXnvuJNfRHVlUCjEZkGgNTLNVDnfX.pdf" target="_blank" rel="noreferrer">materi pakan BRMP Jawa Timur</a></p>
           <p>Ayam petelur (SNI 8290:2016), itik petelur (SNI 3908, 3909, dan 3910:2017), bebek pedaging (SNI 8507 dan 8508:2018), dan lisin starter ayam kampung (SNI 7783-1:2022): buku Kumpulan SNI Pakan 2023, Direktorat Pakan, Kementerian Pertanian. SNI ayam petelur sudah punya edisi 2024 yang belum dipakai di sini.</p>
           <p>Fosfor tersedia itik dan bebek, serta sebagian besar bahan: <a className={tautan} href="https://core.ac.uk/download/236128362.pdf" target="_blank" rel="noreferrer">Ketaren, Wartazoa 2002</a></p>

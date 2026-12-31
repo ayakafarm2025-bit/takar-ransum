@@ -75,6 +75,18 @@ Angka grower dan bertelur adalah kadar gizi terhitung dari ransum contoh Balitna
 
 Semua ini acuan ayam KUB, dan aplikasi menampilkan keterangannya. Daftar strain dan rumpun ada di `src/mesin/strain.ts`; pilihannya hanya keterangan dan tidak mengubah target. Kode datanya tetap `kub` supaya formula lama terbaca.
 
+### Pilihan per minggu
+
+Pilihan "Umur per minggu" (`MINGGU` di `src/mesin/data.ts`) hanya mengganti jumlah makan. Target nutrisi tetap per fase karena sumbernya tidak memberi angka per minggu.
+
+| Minggu | Sumber jumlah makan |
+| --- | --- |
+| 1–4 | Buku Saku Ayam KUB BPTP Sumatera Utara, Tabel 3 (Balitnak) |
+| 5–24 | Juknis BPTP Riau (2021), Tabel 4 dan 6, mengutip Iskandar (2017) |
+| 25 ke atas | 90 g, angka fase Bertelur |
+
+Rata-rata minggu 1–4 dan 5–20 sama dengan jumlah makan bawaan fasenya (12,5 g dan 59 g). Pilihan bawaannya "Rata-rata semua minggu", jadi formula lama tidak berubah.
+
 ## Target dari SNI
 
 Sumber: buku *Kumpulan SNI Pakan 2023*, Direktorat Pakan, Kementerian Pertanian. Disetujui pemilik pada 31 Desember 2026.
