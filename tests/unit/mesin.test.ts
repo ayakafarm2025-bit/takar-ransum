@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, NK, NN, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak } from '../../src/mesin/data'
+import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, MINGGU, MINGGU_AKHIR, NK, NN, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak } from '../../src/mesin/data'
 import { calc, cekBatas, check, hitung, kerjaAwal, solve } from '../../src/mesin/hitung'
 import { judul } from '../../src/mesin/ringkas'
 import { tampil1, v1 } from './v1'
@@ -45,6 +45,18 @@ it('target yang berlaku sama dengan angka yang disetujui pemilik (31-12-2026)', 
   }
   expect(T.petelur.n).toBe('Ayam petelur')
   expect(T.kub.n).toBe('Ayam kampung')
+})
+
+it('minggu ayam kampung berurutan, lengkap, dan rata-ratanya sama dengan jumlah makan fase', () => {
+  const [s, g, b] = MINGGU.kub!
+  expect([...s, ...g, ...b].map(([m]) => m)).toEqual(Array.from({ length: 25 }, (_, i) => i + 1))
+  const rata = (x: [number, number][]) => x.reduce((a, [, y]) => a + y, 0) / x.length
+  expect(rata(s)).toBe(T.kub.f[0][2])
+  expect(Math.round(rata(g))).toBe(T.kub.f[1][2])
+  expect(b.at(-1)).toEqual([MINGGU_AKHIR, T.kub.f[2][2]])
+  const k = kerjaAwal(bahanAwal(1), 'kub', 1)
+  expect(judul(k)).toBe('Ayam kampung, Grower, 5–20 minggu')
+  expect(judul({ ...k, minggu: 9 })).toBe('Ayam kampung, Grower, minggu ke-9')
 })
 
 it('semua fase yang berlaku bisa dipenuhi dengan bahan bawaan', () => {

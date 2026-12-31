@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { berat, nf, ringkas, rupiah } from '../lib/format'
-import { acuanLama, B0, FASE_AWAL, faseUntuk, T, URUTAN, VERSI_ACUAN, type JenisTernak } from '../mesin/data'
+import { acuanLama, B0, FASE_AWAL, faseUntuk, MINGGU, MINGGU_AKHIR, namaMinggu, SUMBER_MINGGU, T, URUTAN, VERSI_ACUAN, type JenisTernak } from '../mesin/data'
 import { adaHargaContoh, judul, PERINGATAN_KALSIUM, teksFormula } from '../mesin/ringkas'
 import { catatanTernak, keteranganStrain, LABEL_STRAIN, STRAIN } from '../mesin/strain'
 import { db, mejaAwal, tambahFormula } from '../simpan/db'
@@ -23,6 +23,8 @@ export function HalHitung() {
   const manual = k.mode === 'manual'
   const contoh = adaHargaContoh(h)
   const lama = acuanLama(k)
+  const minggu = lama ? undefined : MINGGU[k.a]?.[k.f]
+  const gramMinggu = minggu?.find(([m]) => m === k.minggu)?.[1]
   const nolHarga = h.on.filter((b) => !(b.rp > 0))
   const beda = k.b.filter((b) => b.on && hargaBaru[b.id] !== undefined && hargaBaru[b.id] !== b.rp)
 
@@ -30,11 +32,13 @@ export function HalHitung() {
   const pilihFase = (a: JenisTernak, f: number) => ubah((x) => {
     const p = T[a].f[f]
     return {
-      ...x, a, f, t: [...p[1]], gram: p[2], mode: 'auto', kg: {}, acuan: VERSI_ACUAN,
+      ...x, a, f, t: [...p[1]], gram: p[2], mode: 'auto', kg: {}, acuan: VERSI_ACUAN, minggu: undefined,
       ...(a === x.a ? {} : { strain: undefined, strainSendiri: undefined }),
       b: x.b.map((b) => { const o = B0.find((y) => y[0] === b.id); return o ? { ...b, max: o[4][p[3]] } : b }),
     }
   })
+  // Nutrisi sama di seluruh fase, jadi memilih minggu hanya mengganti jumlah makan
+  const pilihMinggu = (m: number) => ubah((x) => ({ ...x, minggu: m || undefined, gram: minggu?.find(([y]) => y === m)?.[1] ?? fase[2] }))
   const keManual = () => ubah((x) => ({ ...x, mode: 'manual', kg: Object.fromEntries(h.on.map((b, i) => [b.id, +((h.pct[i] * h.total) / 100).toFixed(4)])) }))
   const simpanPerubahan = async () => {
     try {
@@ -96,12 +100,26 @@ export function HalHitung() {
                 {URUTAN[k.a].map((i) => <option key={i} value={i}>{T[k.a].f[i][0]}</option>)}
               </select>
             </label>
+            {minggu && (
+              <label className="mt-3 block text-sm font-medium">Umur per minggu
+                <select className="kotak" value={k.minggu ?? 0} onChange={(e) => pilihMinggu(+e.target.value)}>
+                  <option value={0}>Rata-rata semua minggu ({ringkas(fase[2])} gram)</option>
+                  {minggu.map(([m, g]) => <option key={m} value={m}>{namaMinggu(m)} ({g} gram)</option>)}
+                </select>
+              </label>
+            )}
+            {gramMinggu !== undefined && k.minggu && (
+              <p className="mt-1 text-sm">
+                {k.minggu === MINGGU_AKHIR ? `Umur ${k.minggu * 7 - 6} hari ke atas.` : `Umur ${k.minggu * 7 - 6}–${k.minggu * 7} hari.`} Yang berubah tiap minggu adalah jumlah makan. Target nutrisi sama selama fase ini.
+              </p>
+            )}
             <div className="mt-3 grid grid-cols-2 items-end gap-2.5">
               <Angka label="Jumlah ternak (ekor)" ribuan nilai={k.ekor} onUbah={(ekor) => ubah((x) => ({ ...x, ekor }))} />
               <Angka label="Makan (gram/ekor/hari)" ribuan nilai={k.gram} onUbah={(gram) => ubah((x) => ({ ...x, gram }))} />
               {!manual && <Angka className="col-span-2" label="Sekali campur (kg)" ribuan nilai={k.batch} onUbah={(batch) => ubah((x) => ({ ...x, batch }))} />}
             </div>
-            {k.gram === fase[2] && <p className="mt-1 text-sm">Jumlah makan bawaan adalah acuan umum. <TandaRagu /></p>}
+            {gramMinggu !== undefined && k.minggu !== MINGGU_AKHIR && k.gram === gramMinggu && <p className="mt-1 text-sm">Jumlah makan: {SUMBER_MINGGU[k.f]}.</p>}
+            {k.gram === fase[2] && (gramMinggu === undefined || k.minggu === MINGGU_AKHIR) && <p className="mt-1 text-sm">Jumlah makan bawaan adalah acuan umum. <TandaRagu /></p>}
           </div>
           <div className="panel overflow-hidden">
             <h2>Hasil hitungan</h2>

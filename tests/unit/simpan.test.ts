@@ -43,6 +43,13 @@ it('strain ikut dicadangkan, dan data lama tanpa strain tetap terbaca', async ()
   expect(c.formula[0].isi).not.toHaveProperty('strain')
   expect(c.formula[1].isi).toMatchObject({ strain: 'Kedu Hitam', strainSendiri: true })
 })
+it('minggu umur ikut dicadangkan, dan minggu di luar fase ditolak', async () => {
+  await tambahFormula('Minggu 3', { ...mejaAwal().kerja, a: 'kub', f: 0, minggu: 3 })
+  const c = JSON.parse(JSON.stringify(await buatCadangan()))
+  expect(bacaCadangan(JSON.stringify(c)).formula[0].isi.minggu).toBe(3)
+  c.formula[0].isi.minggu = 9
+  expect(() => bacaCadangan(JSON.stringify(c))).toThrow('minggu umur')
+})
 it('file rusak ditolak dengan pesan jelas', async () => {
   const c = JSON.parse(JSON.stringify(await buatCadangan()))
   expect(() => bacaCadangan('halo')).toThrow('bukan file cadangan')
