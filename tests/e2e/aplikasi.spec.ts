@@ -38,7 +38,7 @@ test('semua halaman pas di 360 px dan tombol minimal 44 px', async ({ page }) =>
   await simpan(page, 'KandangDenganNamaPanjangSekaliTanpaSpasiSamaSekaliUntukUji')
   for (const h of ['formula', 'belanja', 'bandingkan', 'lainnya', 'panduan', 'data', 'bahan']) {
     await buka(page, h)
-    if (h === 'bahan') { await page.locator('summary').nth(0).click(); await page.locator('summary').nth(3).click() }
+    if (h === 'bahan') { await page.getByRole('button', { name: 'Rincian Jagung giling' }).click(); await page.getByRole('button', { name: 'Rincian Tepung batu' }).click() }
     await periksaTataLetak(page)
   }
 })
@@ -75,7 +75,7 @@ test('isian menerima koma dan titik; harga tercatat di riwayat', async ({ page }
   const harga = page.getByLabel('Harga Jagung giling per kg')
   for (const x of ['6.500', '6500']) { await harga.fill(x); await harga.blur(); await expect(harga).toHaveValue('6.500') }
   await expect(page.getByRole('button', { name: 'Harga Jagung giling sudah sesuai' })).toHaveCount(0)
-  await page.locator('summary').first().click()
+  await page.getByRole('button', { name: 'Rincian Jagung giling' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: /^\d+ \w+ \d{4}Rp6\.500$/ })).toBeVisible()
   const maks = page.getByLabel('Maksimum (%)')
   for (const x of ['62.5', '62,5']) { await maks.fill(x); await maks.blur(); await expect(maks).toHaveValue('62,5') }
@@ -83,14 +83,41 @@ test('isian menerima koma dan titik; harga tercatat di riwayat', async ({ page }
   await expect(page.getByText('Isi dengan angka.')).toBeVisible()
 })
 
+test('bahan dipakai dan tidak dipakai terpisah, bahan baru tanpa harga tidak langsung dipakai', async ({ page }) => {
+  await buka(page, 'bahan')
+  await expect(page.getByRole('checkbox')).toHaveCount(11)
+  await expect(page.getByText('11 dari 19 bahan dipakai')).toBeVisible()
+  await page.getByRole('button', { name: 'Pakai Menir beras' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Menir beras' })).toBeChecked()
+  await expect(page.getByText('12 dari 19 bahan dipakai')).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Menir beras' }).click()
+  await expect(page.getByRole('button', { name: 'Pakai Menir beras' })).toBeVisible()
+  // Bahan baru: terbuka untuk diisi, belum ikut dihitung
+  await page.getByLabel('Nama bahan baru').fill('Ampas tahu')
+  await page.getByRole('button', { name: 'Tambah bahan' }).click()
+  const baru = page.getByRole('checkbox', { name: 'Ampas tahu' })
+  await expect(baru).not.toBeChecked()
+  await expect(page.getByLabel('Maksimum (%)')).toBeVisible()
+  await buka(page, 'hitung')
+  await buka(page, 'bahan')
+  await page.getByRole('button', { name: 'Pakai Ampas tahu' }).click()
+  await expect(baru).not.toBeChecked()
+  await page.getByLabel('Harga Ampas tahu per kg').fill('2000')
+  await baru.click()
+  await expect(baru).toBeChecked()
+  await page.getByRole('button', { name: 'Hapus bahan' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click()
+  await expect(page.getByText('Ampas tahu', { exact: true })).toHaveCount(0)
+})
+
 test('target tidak tercapai menyebut nutrisinya, batas mustahil memberi pesan', async ({ page }) => {
   await buka(page, 'bahan')
-  for (const b of ['Bungkil kedelai', 'Tepung ikan']) await page.getByRole('checkbox', { name: b }).uncheck()
+  for (const b of ['Bungkil kedelai', 'Tepung ikan']) await page.getByRole('checkbox', { name: b }).click()
   await tab(page, 'Hitung')
   await expect(page.getByTestId('status')).toContainText(/Belum memenuhi target\. Kurang: .*protein kasar/)
   await expect(page.getByText('Semua target nutrisi terpenuhi')).toHaveCount(0)
   await tab(page, 'Bahan')
-  await page.getByRole('checkbox', { name: 'Jagung giling' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Jagung giling' }).click()
   await tab(page, 'Hitung')
   await expect(page.getByTestId('status')).toContainText('Campuran tidak bisa mencapai 100%')
   await expect(page.getByRole('button', { name: 'Salin untuk WhatsApp' })).toBeDisabled()
@@ -131,7 +158,7 @@ test('formula murah yang belum memenuhi target tidak disebut lebih murah begitu 
   await buka(page)
   await simpan(page, 'Lengkap')
   await buka(page, 'bahan')
-  for (const b of ['Bungkil kedelai', 'Minyak sawit']) await page.getByRole('checkbox', { name: b }).uncheck()
+  for (const b of ['Bungkil kedelai', 'Minyak sawit']) await page.getByRole('checkbox', { name: b }).click()
   await buka(page, 'bandingkan')
   await expect(page.getByTestId('selisih')).toHaveText(/^Formula B lebih murah Rp[\d.]+ per kg, tetapi belum memenuhi target\.$/)
 })
