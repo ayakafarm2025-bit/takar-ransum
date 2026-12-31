@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { extname, join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 
 const buka = async (page: Page, h = 'hitung') => { await page.goto('/#/' + h); await expect(page.getByRole('heading', { level: 1 })).toBeVisible() }
@@ -325,4 +327,38 @@ test('ayam petelur punya 6 fase urut umur, prelayer memberi peringatan kalsium',
   await page.getByRole('button', { name: 'Ayam kampung' }).click()
   await fase.selectOption('0')
   await expect(page.getByLabel('Makan (gram/ekor/hari)')).toHaveValue('12,5')
+})
+
+test('aplikasi yang dibuka kembali tanpa dimuat ulang menemukan versi baru, dan datanya tetap ada', async ({ page }) => {
+  const jenis: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' }
+  let akhiran = ''
+  const server = createServer((q, r) => {
+    const u = q.url!.split('?')[0]
+    const f = u === '/' ? '/index.html' : u
+    readFile(join('dist', f)).then((isi) => {
+      r.setHeader('content-type', jenis[extname(f)] ?? 'application/octet-stream')
+      r.end(f === '/sw.js' ? isi + akhiran : isi)
+    }, () => { r.statusCode = 404; r.end() })
+  })
+  await new Promise<void>((ya) => server.listen(0, ya))
+  try {
+    await page.goto(`http://localhost:${(server.address() as { port: number }).port}/#/lainnya`)
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.reload() // sejak ini halaman dilayani dari simpanan
+    await page.getByRole('button', { name: 'Periksa versi baru' }).click()
+    await expect(page.getByText('Aplikasi sudah versi terbaru.')).toBeVisible()
+    await tab(page, 'Hitung')
+    await page.getByLabel('Jumlah ternak (ekor)').fill('777')
+    akhiran = '\n// versi berikutnya'
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect(page.getByText('Versi baru aplikasi sudah siap.')).toBeVisible()
+    await page.getByRole('button', { name: 'Nanti' }).click()
+    await tab(page, 'Lainnya')
+    await page.getByRole('button', { name: 'Periksa versi baru' }).click()
+    await expect(page.getByText('Versi baru aplikasi sudah siap.')).toBeVisible()
+    await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Perbarui', exact: true }).click()])
+    await expect(page.getByText('Versi baru aplikasi sudah siap.')).toBeHidden()
+    await tab(page, 'Hitung')
+    await expect(page.getByLabel('Jumlah ternak (ekor)')).toHaveValue('777')
+  } finally { server.closeAllConnections(); server.close() }
 })

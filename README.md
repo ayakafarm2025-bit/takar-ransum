@@ -42,6 +42,8 @@ Jangan mengganti alamat setelah dipakai orang. Data tersimpan per alamat, jadi p
 
 Setiap perubahan di cabang `main` diuji, dibangun, lalu dipasang ke GitHub Pages oleh `.github/workflows/pasang.yml`. Sekali saja, buka **Settings > Pages** dan pilih **GitHub Actions** pada bagian Source. Di akun GitHub gratis, repositorinya harus Public.
 
+Aplikasi memeriksa versi baru saat dimuat, saat dibuka kembali, saat internet kembali, dan setiap jam (`src/tampilan/versi.ts`). Pengguna juga bisa menekan **Lainnya > Periksa versi baru**. Versi baru dipasang setelah pengguna menekan **Perbarui**; data di IndexedDB tidak disentuh.
+
 ## Memasang di HP Android
 
 Buka alamatnya di Chrome saat ada internet, lalu tekan menu **Lainnya > Pasang aplikasi**. Bila tombol itu tidak ada, tekan titik tiga di Chrome lalu **Instal aplikasi**. Sesudah itu aplikasi bisa dibuka tanpa internet.

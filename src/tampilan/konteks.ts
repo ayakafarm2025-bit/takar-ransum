@@ -14,6 +14,8 @@ export interface Aplikasi {
   ubah: (f: (k: Kerja) => Kerja) => void
   ubahBahan: (id: string, isi: Partial<Bahan>) => void
   ubahHarga: (b: Bahan, rp: number) => void
+  /** Periksa versi baru sekarang dan tampilkan hasilnya */
+  cariVersi: () => Promise<void>
   buka: (h: Halaman) => void
   kabari: (pesan: string) => void
   cetak: (isi: ReactNode, judul: string) => void
