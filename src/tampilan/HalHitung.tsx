@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { berat, nf, ringkas, rupiah } from '../lib/format'
-import { acuanLama, B0, FASE_AWAL, faseUntuk, MINGGU, MINGGU_AKHIR, namaMinggu, SUMBER_MINGGU, T, URUTAN, VERSI_ACUAN, type JenisTernak } from '../mesin/data'
+import { acuanLama, B0, FASE_AWAL, faseUntuk, MINGGU, MINGGU_AKHIR, namaMinggu, sumberMakan, T, URUTAN, VERSI_ACUAN, type JenisTernak } from '../mesin/data'
 import { adaHargaContoh, judul, PERINGATAN_KALSIUM, teksFormula } from '../mesin/ringkas'
 import { catatanTernak, keteranganStrain, LABEL_STRAIN, STRAIN } from '../mesin/strain'
 import { db, mejaAwal, tambahFormula } from '../simpan/db'
@@ -23,7 +23,7 @@ export function HalHitung() {
   const manual = k.mode === 'manual'
   const contoh = adaHargaContoh(h)
   const lama = acuanLama(k)
-  const minggu = lama ? undefined : MINGGU[k.a]?.[k.f]
+  const minggu = lama && k.acuan !== 2 ? undefined : MINGGU[k.a]?.[k.f] // umur fase acuan 2 sama dengan sekarang
   const gramMinggu = minggu?.find(([m]) => m === k.minggu)?.[1]
   const nolHarga = h.on.filter((b) => !(b.rp > 0))
   const beda = k.b.filter((b) => b.on && hargaBaru[b.id] !== undefined && hargaBaru[b.id] !== b.rp)
@@ -118,8 +118,8 @@ export function HalHitung() {
               <Angka label="Makan (gram/ekor/hari)" ribuan nilai={k.gram} onUbah={(gram) => ubah((x) => ({ ...x, gram }))} />
               {!manual && <Angka className="col-span-2" label="Sekali campur (kg)" ribuan nilai={k.batch} onUbah={(batch) => ubah((x) => ({ ...x, batch }))} />}
             </div>
-            {gramMinggu !== undefined && k.minggu !== MINGGU_AKHIR && k.gram === gramMinggu && <p className="mt-1 text-sm">Jumlah makan: {SUMBER_MINGGU[k.f]}.</p>}
-            {k.gram === fase[2] && (gramMinggu === undefined || k.minggu === MINGGU_AKHIR) && <p className="mt-1 text-sm">Jumlah makan bawaan adalah acuan umum. <TandaRagu /></p>}
+            {minggu && k.gram === (gramMinggu ?? fase[2]) && <p className="mt-1 text-sm">Jumlah makan: {sumberMakan(k.f, k.minggu)}</p>}
+            {!minggu && k.gram === fase[2] && <p className="mt-1 text-sm">Jumlah makan bawaan adalah acuan umum. <TandaRagu /></p>}
           </div>
           <div className="panel overflow-hidden">
             <h2>Hasil hitungan</h2>
@@ -153,7 +153,7 @@ export function HalHitung() {
         {lama && (
           <div className="panel">
             <p>Formula ini masih memakai acuan lama: {fase[0]}. Acuan sudah diperbarui. Yang paling dekat sekarang: {baru[0]}. Periksa dulu umur ternak Anda, atau pilih fase lain di atas.</p>
-            <button className="tombol mt-2" onClick={() => ubah((x) => ({ ...x, t: [...baru[1]], gram: baru[2], acuan: VERSI_ACUAN }))}>Pakai target baru</button>
+            <button className="tombol mt-2" onClick={() => ubah((x) => ({ ...x, t: [...baru[1]], gram: x.minggu ? x.gram : baru[2], acuan: VERSI_ACUAN }))}>Pakai target baru</button>
           </div>
         )}
         {nolHarga.length > 0 && <p className="awas">Harga belum diisi: {nolHarga.map((b) => b.n).join(', ')}. Biaya belum benar.</p>}

@@ -189,7 +189,7 @@ test('ayam kampung memakai acuan KUB dan asal angkanya disebutkan', async ({ pag
   await buka(page)
   await page.getByRole('button', { name: 'Ayam kampung' }).click()
   await expect(page.getByText('Rp6.432', { exact: true })).toBeVisible()
-  await expect(page.getByText('Angka target berasal dari acuan ayam KUB')).toBeVisible()
+  await expect(page.getByText('Angka target berasal dari acuan ayam KUB-2')).toBeVisible()
   await periksaTataLetak(page)
 })
 
@@ -200,7 +200,8 @@ test('umur ayam kampung bisa dipilih per minggu dan hanya mengubah jumlah makan'
   await expect(minggu).toHaveCount(0)
   await page.getByRole('button', { name: 'Ayam kampung' }).click()
   await expect(minggu.locator('option')).toHaveCount(6)
-  await expect(makan).toHaveValue('90')
+  await expect(makan).toHaveValue('95')
+  await expect(page.getByText('90–100 gram untuk ayam KUB-2')).toBeVisible()
   await page.getByLabel('Fase').selectOption('1')
   await expect(minggu.locator('option')).toHaveCount(17)
   await expect(page.getByText('Rp6.613', { exact: true })).toBeVisible()
@@ -313,6 +314,32 @@ test('formula lama tetap menyebut fase lamanya dan bisa diperbarui', async ({ pa
   await expect(page.getByText('masih memakai acuan lama')).toBeHidden()
   await expect(page.getByLabel('Fase').locator('option:checked')).toHaveText('Produksi, 19–50 minggu')
   await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
+})
+
+test('starter ayam kampung acuan KUB-1 bisa diganti ke KUB-2 tanpa kehilangan minggu yang dipilih', async ({ page }) => {
+  await buka(page)
+  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  await page.getByLabel('Fase').selectOption('0')
+  await expect(page.getByText('Rp7.131', { exact: true })).toBeVisible()
+  await page.getByLabel('Umur per minggu').selectOption('3')
+  await page.waitForTimeout(800)
+  await page.evaluate(() => new Promise<void>((ya, tidak) => {
+    const r = indexedDB.open('takar-ransum')
+    r.onerror = () => tidak(r.error)
+    r.onsuccess = () => {
+      const x = r.result.transaction('lain', 'readwrite'); const s = x.objectStore('lain'); const g = s.get('meja')
+      g.onsuccess = () => { const m = g.result; m.nilai.kerja.acuan = 2; m.nilai.kerja.t = [20, 2800, 7, .9, 1.1, .4, .95, .4]; s.put(m) }
+      x.oncomplete = () => { r.result.close(); ya() }
+    }
+  }))
+  await page.reload()
+  await expect(page.getByText('Rp6.946', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Umur per minggu')).toHaveValue('3')
+  await periksaTataLetak(page)
+  await page.getByRole('button', { name: 'Pakai target baru' }).click()
+  await expect(page.getByText('Rp7.131', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Umur per minggu')).toHaveValue('3')
+  await expect(page.getByLabel('Makan (gram/ekor/hari)')).toHaveValue('15')
 })
 
 test('ayam petelur punya 6 fase urut umur, prelayer memberi peringatan kalsium', async ({ page }) => {

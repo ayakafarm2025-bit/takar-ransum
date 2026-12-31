@@ -20,7 +20,9 @@ itik:{n:'Itik petelur',f:[['Starter, 0–8 minggu',[17,3100,7,.6,1,.6,1.05,.37],
 bebek:{n:'Bebek pedaging',f:[['Starter, 0–2 minggu',[22,2900,7,.65,1,.4,.9,.4],60,3,NR+' Untuk Pekin.'],['Pembesaran, 2–7 minggu',[16,3000,10,.6,1,.3,.65,.3],180,4,NR+' Untuk Pekin.']]}};
 
 const PU=' Fosfor tersedia: acuan umum.',PK=' Fosfor tersedia: Ketaren (2002).'
-const KS=' Fosfor tersedia, serat, dan kalsium maksimum: BRMP Jawa Timur.',KB='Ransum contoh Balitnak untuk ayam KUB (kadar gizi terhitung, bukan SNI), menurut '
+const KS=' Fosfor tersedia, serat, dan kalsium maksimum: BRMP Jawa Timur.',K2='Ransum yang dipakai Balitnak saat membentuk ayam KUB-2 (kadar gizi terhitung, bukan SNI), materi Potensi Ayam KUB-2.'
+/** Starter ayam kampung pada acuan versi 2, sebelum memakai KUB-2. Dipakai formula lama. */
+export const STARTER_KUB1: Fase = ['Starter, 0–4 minggu', [20, 2800, 7, .9, 1.1, .4, .95, .4], 12.5, 0, 'Kebutuhan ayam KUB menurut Juknis BPTP Riau (2021). Lisin: SNI 7783-1:2022 Mutu I.' + KS]
 /**
  * Target yang berlaku. Sumber SNI: buku Kumpulan SNI Pakan 2023, Direktorat Pakan, Kementerian Pertanian.
  * SNI memakai fosfor total, sedangkan aplikasi memakai fosfor tersedia, jadi fosfor tetap dari versi 1.
@@ -37,9 +39,9 @@ export const T: Record<JenisTernak, Ternak> = {
   ] },
   // Kode 'kub' tidak diganti supaya formula dan cadangan lama tetap terbaca.
   kub: { n: 'Ayam kampung', f: [
-    ['Starter, 0–4 minggu', [20, 2800, 7, .9, 1.1, .4, .95, .4], 12.5, 0, 'Kebutuhan ayam KUB menurut Juknis BPTP Riau (2021). Lisin: SNI 7783-1:2022 Mutu I.' + KS],
-    ['Grower, 5–20 minggu', [17.5, 2800, 7, .9, 1.1, .4, .9, .4], 59, 1, KB + 'Juknis BPTP Riau (2021), mengutip Iskandar (2017).' + KS],
-    ['Bertelur, di atas 20 minggu', [16.1, 2800, 8, 3.2, 4, .3, .9, .4], 90, 2, KB + 'Buku Saku BPTP Sumatera Utara dan bimtek Puslitbangnak (2021).' + KS],
+    ['Starter, 0–4 minggu', [21, 2850, 7, .9, 1.2, .4, .95, .4], 12.5, 0, K2 + ' Materi itu tidak memberi lisin dan metionin: lisin dari SNI 7783-1:2022 Mutu I, metionin dari Juknis BPTP Riau (2021). Fosfor tersedia dan serat: BRMP Jawa Timur.'],
+    ['Grower, 5–20 minggu', [17.5, 2800, 7, .9, 1.1, .4, .9, .4], 59, 1, K2 + KS],
+    ['Bertelur, di atas 20 minggu', [16.1, 2800, 8, 3.2, 4, .3, .9, .4], 95, 2, K2 + KS],
   ] },
   itik: { n: 'Itik petelur', f: [
     ['Starter, 0–6 minggu', [18, 2700, 8, .8, 1.2, .6, .85, .38], 60, 3, 'SNI 3908:2017.' + PK],
@@ -60,30 +62,37 @@ export const FASE_AWAL: Record<JenisTernak, number> = { petelur: 2, kub: 2, itik
  * Jumlah makan ayam kampung per minggu umur: [minggu, gram/ekor/hari], menurut nomor fase.
  * Target nutrisi tidak ikut berubah, karena sumbernya hanya memberi angka per fase.
  * Minggu 1–4: Buku Saku Ayam KUB BPTP Sumatera Utara hal. 9. Minggu 5–24: Juknis BPTP Riau (2021) hal. 8 dan 10,
- * mengutip Iskandar (2017). MINGGU_AKHIR berarti umur itu ke atas dan memakai angka fase Bertelur.
+ * mengutip Iskandar (2017). Keduanya buku ayam KUB secara umum: tabel mingguan khusus KUB-2 belum ditemukan.
+ * MINGGU_AKHIR berarti umur itu ke atas dan memakai angka fase Bertelur, yaitu tengah dari 90–100 gram untuk KUB-2.
  */
 export const MINGGU: Partial<Record<JenisTernak, [number, number][][]>> = {
   kub: [
     [[1, 5], [2, 10], [3, 15], [4, 20]],
     [[5, 32], [6, 37], [7, 42], [8, 47], [9, 50], [10, 55], [11, 60], [12, 65], [13, 65], [14, 65], [15, 65], [16, 65], [17, 65], [18, 70], [19, 80], [20, 80]],
-    [[21, 80], [22, 82], [23, 83], [24, 85], [25, 90]],
+    [[21, 80], [22, 82], [23, 83], [24, 85], [25, 95]],
   ],
 }
 export const MINGGU_AKHIR = 25
-export const SUMBER_MINGGU = ['Buku Saku Ayam KUB, BPTP Sumatera Utara', 'Juknis Budidaya Ayam KUB, BPTP Riau (2021)', 'Juknis Budidaya Ayam KUB, BPTP Riau (2021)']
+const JUKNIS = 'Juknis Budidaya Ayam KUB, BPTP Riau (2021)', UMUM = '. Belum ada tabel mingguan khusus KUB-2.'
+/** Asal jumlah makan ayam kampung untuk fase, atau minggu di dalamnya. */
+export const sumberMakan = (f: number, minggu?: number) =>
+  f === 0 ? 'Buku Saku Ayam KUB, BPTP Sumatera Utara' + UMUM
+    : f === 1 || (minggu && minggu !== MINGGU_AKHIR) ? JUKNIS + UMUM
+    : 'materi Balitnak, 90–100 gram untuk ayam KUB-2. Dipakai angka tengahnya, 95 gram.'
 export const namaMinggu = (m: number) => (m === MINGGU_AKHIR ? `Minggu ke-${m} dan seterusnya` : `Minggu ke-${m}`)
 
 /** Versi acuan yang dicatat di formula. Formula tanpa catatan ini berasal dari acuan lama. */
-export const VERSI_ACUAN = 2
+export const VERSI_ACUAN = 3
 interface Rujukan { a: JenisTernak; f: number; t: number[]; acuan?: number; minggu?: number }
 const sama = (x: number[], y: number[]) => x.every((v, i) => v === y[i])
-/** Benar bila formula masih memakai acuan sebelum SNI. */
-export const acuanLama = (k: Rujukan) => k.acuan !== VERSI_ACUAN && !sama(k.t, T[k.a].f[k.f][1])
+/** Benar bila formula masih memakai acuan sebelumnya. Dari versi 2 ke 3 hanya target starter ayam kampung yang berubah. */
+export const acuanLama = (k: Rujukan) =>
+  k.acuan !== VERSI_ACUAN && !(k.acuan === 2 && !(k.a === 'kub' && k.f === 0)) && !sama(k.t, T[k.a].f[k.f][1])
 /** Fase dan sumber yang benar untuk sebuah formula, supaya umur pada formula lama tidak berubah diam-diam. */
 export function faseUntuk(k: Rujukan): Fase {
   if (!acuanLama(k)) return T[k.a].f[k.f]
   // Starter ayam kampung sempat memakai lisin 0,90 dengan umur yang sudah baru
-  if (k.a === 'kub' && k.f === 0 && k.t[0] === 20 && k.t[6] === .9) return T.kub.f[0]
+  if (k.a === 'kub' && k.f === 0 && (k.acuan === 2 || (k.t[0] === 20 && k.t[6] === .9))) return STARTER_KUB1
   return LAMA[k.a].f[k.f] ?? T[k.a].f[k.f]
 }
 
