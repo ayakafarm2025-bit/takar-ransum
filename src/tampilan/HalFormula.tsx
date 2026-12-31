@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ringkas, rupiah, tanggal } from '../lib/format'
 import { hitung } from '../mesin/hitung'
 import { adaHargaContoh, judul, PERINGATAN_KALSIUM, teksFormula } from '../mesin/ringkas'
-import { db, gandakanFormula, type Formula } from '../simpan/db'
+import { db, gandakanFormula, lengkapiKerja, type Formula } from '../simpan/db'
 import { Judul, Nama, TandaContoh, Yakin } from './Dasar'
 import { useAplikasi } from './konteks'
 import { LembarFormula } from './LembarCetak'
@@ -14,7 +14,7 @@ export function HalFormula() {
   const daftar = useLiveQuery(async () => (await db.formula.orderBy('diubah').reverse().toArray()).map((f) => ({ f, h: hitung(f.isi, ringkas) })), [])
   const bukaFormula = (f: Formula) => {
     setAksi(null)
-    setMeja({ kerja: structuredClone(f.isi), formulaId: f.id!, kotor: false })
+    setMeja({ kerja: lengkapiKerja(structuredClone(f.isi)), formulaId: f.id!, kotor: false })
     buka('hitung')
   }
   const coba = (kerja: Promise<unknown>, berhasil: string) => { kerja.then(() => kabari(berhasil), () => kabari('Gagal. Periksa sisa memori HP.')); setAksi(null) }

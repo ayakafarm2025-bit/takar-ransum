@@ -7,5 +7,5 @@ import { App } from './tampilan/App'
 const akar = createRoot(document.getElementById('root')!)
 muat()
   .then((x) => ({ ...x, gagal: false }))
-  .catch(() => ({ meja: mejaAwal(), tema: 'ikut' as const, gagal: true }))
+  .catch(() => ({ meja: mejaAwal(), tema: 'gelap' as const, gagal: true }))
   .then((awal) => akar.render(<StrictMode><App {...awal} /></StrictMode>))

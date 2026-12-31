@@ -18,7 +18,7 @@ export default defineConfig({
         id: './', name: 'Takar Ransum Unggas', short_name: 'Takar Ransum', lang: 'id', dir: 'ltr',
         description: 'Penghitung campuran pakan untuk ayam petelur, ayam kampung, itik petelur, dan bebek pedaging.',
         start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
-        theme_color: '#f5f3f1', background_color: '#f5f3f1', categories: ['utilities', 'productivity'],
+        theme_color: '#121110', background_color: '#121110', categories: ['utilities', 'productivity'],
         icons: [
           { src: 'ikon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'ikon-512.png', sizes: '512x512', type: 'image/png' },

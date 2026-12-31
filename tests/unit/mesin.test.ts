@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, MINGGU, MINGGU_AKHIR, NK, NN, STARTER_KUB1, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak } from '../../src/mesin/data'
+import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, MINGGU, MINGGU_AKHIR, NK, NN, STARTER_KUB1, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak, lengkapi } from '../../src/mesin/data'
 import { calc, cekBatas, check, hitung, kerjaAwal, solve } from '../../src/mesin/hitung'
 import { judul } from '../../src/mesin/ringkas'
 import { tampil1, v1 } from './v1'
@@ -17,11 +17,13 @@ const sah = (on: Bahan[], pct: number[]) => {
 }
 
 describe('data sama persis dengan versi 1', () => {
-  it('acuan lama 4 ternak, 11 fase, dan 19 bahan', () => {
+  it('acuan lama 4 ternak, 11 fase, dan bahan selain konsentrat', () => {
     expect(lama).toHaveLength(11)
-    expect(B0).toHaveLength(19)
+    expect(B0).toHaveLength(20)
     expect(LAMA).toEqual(v1.T)
-    expect(B0).toEqual(v1.B0)
+    // Konsentrat memakai batas mutu SNI sejak acuan konsentrat diganti; bahan lain tetap seperti versi 1
+    const lain = (b: readonly (readonly unknown[])[]) => b.filter((x) => !String(x[0]).startsWith('kons'))
+    expect(lain(B0)).toEqual(lain(v1.B0))
     expect(NK).toEqual(v1.NK)
     expect(NN).toEqual(v1.NN)
   })
@@ -173,4 +175,20 @@ it('target acuan umum ditandai belum terverifikasi', () => {
   expect(belumTerverifikasi(LAMA.petelur.f[2])).toEqual(['em', 'p', 'lys', 'met'])
   for (const p of T.petelur.f) expect(belumTerverifikasi(p)).toEqual(['p'])
   for (const x of [...semua, ...lama]) expect(belumTerverifikasi(x.p).length > 0).toBe(/acuan umum/i.test(x.p[4]))
+})
+
+describe('bahan bawaan baru untuk data lama', () => {
+  const lama = () => bahanAwal(2).filter((b) => b.id !== 'konsbr').map((b) => (b.id === 'kons' ? { ...b, rp: 9000, contoh: true, v: [33, 2100, 6, 11, 1.2, 1.9, .85] } : b))
+  it('menambah konsentrat pedaging tanpa memakainya dan memperbarui konsentrat petelur yang tidak dipakai', () => {
+    const b = lengkapi(lama(), 2)
+    expect(b.map((x) => x.id)).toEqual(bahanAwal(2).map((x) => x.id))
+    expect(b.find((x) => x.id === 'konsbr')).toMatchObject({ on: false, rp: 0, contoh: false, max: 0 })
+    expect(b.find((x) => x.id === 'kons')).toMatchObject({ rp: 0, v: [30, 1800, 9, 10.5, .6, 1.7, .8] })
+  })
+  it('tidak mengubah konsentrat yang sedang dipakai atau yang harganya sudah diisi', () => {
+    const dipakai = lama().map((x) => (x.id === 'kons' ? { ...x, on: true } : x))
+    expect(lengkapi(dipakai, 2).find((x) => x.id === 'kons')).toMatchObject({ rp: 9000, v: [33, 2100, 6, 11, 1.2, 1.9, .85] })
+    const berharga = lama().map((x) => (x.id === 'kons' ? { ...x, rp: 8700, contoh: false } : x))
+    expect(lengkapi(berharga, 2).find((x) => x.id === 'kons')!.rp).toBe(8700)
+  })
 })

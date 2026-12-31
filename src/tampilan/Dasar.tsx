@@ -11,18 +11,20 @@ interface AngkaProps {
   className?: string
   /** Tulisan kecil di dalam kotak, sebelum angka */
   awalan?: string
+  /** Kotak besar di dasbor, dengan label di dalamnya */
+  ubin?: boolean
 }
 /** Kotak angka yang menerima koma maupun titik desimal. */
-export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false, className = '', awalan }: AngkaProps) {
+export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false, className = '', awalan, ubin = false }: AngkaProps) {
   const [ketik, setKetik] = useState<string | null>(null)
   const id = useId()
   const salah = ketik !== null && bacaAngka(ketik, ribuan) === null
   return (
-    <div className={`relative min-w-0 ${className}`}>
+    <div className={`${ubin ? 'ubin' : 'relative min-w-0'} ${className}`}>
       {awalan && <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 text-soft">{awalan}</span>}
-      {tampilLabel && <label htmlFor={id} className="block text-sm font-medium">{label}</label>}
+      {tampilLabel && <label htmlFor={id} className={ubin ? 'block' : 'block text-sm font-medium'}>{label}</label>}
       <input
-        id={id} className={`kotak ${tampilLabel ? '' : 'mt-0 text-right'} ${salah ? 'border-red' : ''}`} type="text" inputMode="decimal" autoComplete="off"
+        id={id} className={ubin ? '' : `kotak ${tampilLabel ? '' : 'mt-0 text-right'} ${salah ? 'border-red' : ''}`} type="text" inputMode="decimal" autoComplete="off"
         aria-label={tampilLabel ? undefined : label} aria-invalid={salah} aria-describedby={salah ? id + 's' : undefined}
         value={ketik ?? tulisAngka(nilai, ribuan)}
         onFocus={(e) => { setKetik(tulisAngka(nilai, ribuan)); e.target.select() }}

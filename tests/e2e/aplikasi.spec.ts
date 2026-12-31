@@ -52,7 +52,7 @@ test('formula bawaan memakai format Indonesia, tanda harga contoh, dan peringata
   await expect(page.getByTestId('total-persen')).toHaveText('100,00')
   await expect(page.getByText('harga contoh').first()).toBeVisible()
   await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Bebek pedaging' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Bebek pedaging' })
   await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging')).toHaveCount(0)
 })
 
@@ -65,7 +65,7 @@ test('isi campuran menampilkan persen dan berat yang ikut berubah', async ({ pag
   await page.getByLabel('Sekali campur (kg)').fill('250')
   await expect(jagung).toHaveText('Jagung giling44,81%112,03 kg')
   await expect(isi.getByRole('row').last()).toHaveText('Total100,00%250,00 kg')
-  await page.getByRole('button', { name: 'Bebek pedaging' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Bebek pedaging' })
   await expect(jagung).not.toContainText('44,81%')
   await expect(isi.getByRole('row').last()).toHaveText('Total100,00%250,00 kg')
 })
@@ -86,12 +86,17 @@ test('isian menerima koma dan titik; harga tercatat di riwayat', async ({ page }
 test('bahan dipakai dan tidak dipakai terpisah, bahan baru tanpa harga tidak langsung dipakai', async ({ page }) => {
   await buka(page, 'bahan')
   await expect(page.getByRole('checkbox')).toHaveCount(11)
-  await expect(page.getByText('11 dari 19 bahan dipakai')).toBeVisible()
+  await expect(page.getByText('11 dari 20 bahan dipakai')).toBeVisible()
   await page.getByRole('button', { name: 'Pakai Menir beras' }).click()
   await expect(page.getByRole('checkbox', { name: 'Menir beras' })).toBeChecked()
-  await expect(page.getByText('12 dari 19 bahan dipakai')).toBeVisible()
+  await expect(page.getByText('12 dari 20 bahan dipakai')).toBeVisible()
   await page.getByRole('checkbox', { name: 'Menir beras' }).click()
   await expect(page.getByRole('button', { name: 'Pakai Menir beras' })).toBeVisible()
+  // Harga konsentrat kosong, jadi belum dihitung sampai diisi
+  await page.getByRole('button', { name: 'Pakai Konsentrat pedaging' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Konsentrat pedaging' })).not.toBeChecked()
+  await expect(page.getByLabel('Protein kasar (%)')).toHaveValue('37')
+  await page.getByRole('button', { name: 'Rincian Konsentrat pedaging' }).click()
   // Bahan baru: terbuka untuk diisi, belum ikut dihitung
   await page.getByLabel('Nama bahan baru').fill('Ampas tahu')
   await page.getByRole('button', { name: 'Tambah bahan' }).click()
@@ -139,6 +144,7 @@ test('simpan, ubah, gandakan, ganti nama, hapus, dan bandingkan', async ({ page 
   await salinan.getByRole('button', { name: 'Ganti nama' }).click()
   await page.getByLabel('Nama formula').fill('Kandang B')
   await page.getByRole('dialog').getByRole('button', { name: 'Simpan' }).click()
+  await expect(page.getByText('Nama diganti.')).toBeVisible()
   await page.getByTestId('formula').filter({ hasText: 'Kandang B' }).getByRole('button', { name: 'Buka dan ubah' }).click()
   await page.getByLabel('Fase').selectOption('0')
   await page.getByRole('button', { name: 'Simpan perubahan' }).click()
@@ -214,7 +220,7 @@ test('salin WhatsApp dan cetak', async ({ page, context }) => {
 
 test('ayam kampung memakai acuan KUB dan asal angkanya disebutkan', async ({ page }) => {
   await buka(page)
-  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
   await expect(page.getByText('Rp6.432', { exact: true })).toBeVisible()
   await expect(page.getByText('Angka target berasal dari acuan ayam KUB-2')).toBeVisible()
   await periksaTataLetak(page)
@@ -225,7 +231,7 @@ test('umur ayam kampung bisa dipilih per minggu dan hanya mengubah jumlah makan'
   const minggu = page.getByLabel('Umur per minggu')
   const makan = page.getByLabel('Makan (gram/ekor/hari)')
   await expect(minggu).toHaveCount(0)
-  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
   await expect(minggu.locator('option')).toHaveCount(6)
   await expect(makan).toHaveValue('95')
   await expect(page.getByText('90–100 gram untuk ayam KUB-2')).toBeVisible()
@@ -254,7 +260,7 @@ test('umur ayam kampung bisa dipilih per minggu dan hanya mengubah jumlah makan'
 
 test('strain bisa dipilih atau ditulis sendiri, tersimpan, dan tidak mengubah angka', async ({ page }) => {
   await buka(page)
-  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
   const jenis = page.getByLabel('Jenis ayam kampung')
   await jenis.selectOption('Joper (Jawa Super)')
   await expect(page.getByText('Jangan beri pakan fase Bertelur ke ayam pedaging')).toBeVisible()
@@ -270,16 +276,17 @@ test('strain bisa dipilih atau ditulis sendiri, tersimpan, dan tidak mengubah an
   await tab(page, 'Formula')
   await expect(page.getByTestId('formula')).toContainText('Ayam kampung (Kedu Hitam), Starter')
   await tab(page, 'Hitung')
-  await page.getByRole('button', { name: 'Ayam petelur' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam petelur' })
   await expect(page.getByLabel('Strain ayam petelur')).toHaveValue('')
 })
 
-test('mode gelap tersimpan', async ({ page }) => {
+test('warna bawaan gelap, dan pilihan terang tersimpan', async ({ page }) => {
   await buka(page, 'lainnya')
-  await page.getByRole('button', { name: 'Gelap' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap')
+  await page.getByRole('button', { name: 'Terang' }).click()
   await page.waitForTimeout(300) // beri waktu penulisan ke IndexedDB selesai
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap')
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'terang')
 })
 
 test('tanpa internet: terbuka, menghitung, dan menyimpan', async ({ page, context }) => {
@@ -288,13 +295,13 @@ test('tanpa internet: terbuka, menghitung, dan menyimpan', async ({ page, contex
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Itik petelur' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Itik petelur' })
   await expect(page.getByText('Rp6.227', { exact: true })).toBeVisible()
   await simpan(page, 'Itik saat sinyal mati')
   await page.reload()
   await tab(page, 'Formula')
   await expect(page.getByTestId('formula')).toContainText('Itik saat sinyal mati')
-  expect(await page.evaluate(() => document.fonts.check('700 16px Barlow'))).toBe(true)
+  expect(await page.evaluate(() => document.fonts.check('700 16px Manrope'))).toBe(true)
 })
 
 test('kebijakan privasi terbuka, juga tanpa internet, dan bisa kembali', async ({ page, context }) => {
@@ -345,7 +352,7 @@ test('formula lama tetap menyebut fase lamanya dan bisa diperbarui', async ({ pa
 
 test('starter ayam kampung acuan KUB-1 bisa diganti ke KUB-2 tanpa kehilangan minggu yang dipilih', async ({ page }) => {
   await buka(page)
-  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
   await page.getByLabel('Fase').selectOption('0')
   await expect(page.getByText('Rp7.131', { exact: true })).toBeVisible()
   await page.getByLabel('Umur per minggu').selectOption('3')
@@ -378,7 +385,7 @@ test('ayam petelur punya 6 fase urut umur, prelayer memberi peringatan kalsium',
   await expect(page.getByText('Pakan fase prelayer dan bertelur tinggi kalsium').first()).toBeVisible()
   await fase.selectOption({ label: 'Dara, 11–16 minggu' })
   await expect(page.getByText('Pakan fase prelayer dan bertelur tinggi kalsium')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
   await fase.selectOption('0')
   await expect(page.getByLabel('Makan (gram/ekor/hari)')).toHaveValue('12,5')
 })

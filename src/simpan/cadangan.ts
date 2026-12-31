@@ -12,7 +12,7 @@ export async function buatCadangan(): Promise<Cadangan> {
     aplikasi: 'takar-ransum' as const, versi: 1 as const, dibuat: new Date().toISOString(),
     formula: await db.formula.toArray(), harga: await db.harga.toArray(),
     meja: ((await db.lain.get('meja'))?.nilai as Meja) ?? mejaAwal(),
-    tema: ((await db.lain.get('tema'))?.nilai as Tema) ?? 'ikut',
+    tema: ((await db.lain.get('tema'))?.nilai as Tema) ?? 'gelap',
   }))
 }
 
@@ -81,7 +81,7 @@ export function bacaCadangan(isi: string): Cadangan {
   return {
     aplikasi: 'takar-ransum', versi: 1, dibuat: waktu(c.dibuat, 'tanggal'), formula, harga,
     meja: { kerja: bacaKerja(m.kerja), formulaId, kotor: m.kotor === true },
-    tema: c.tema === 'terang' || c.tema === 'gelap' ? c.tema : 'ikut',
+    tema: c.tema === 'terang' || c.tema === 'ikut' ? c.tema : 'gelap',
   }
 }
 

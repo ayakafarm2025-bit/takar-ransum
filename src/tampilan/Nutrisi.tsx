@@ -17,7 +17,7 @@ export const teksNilai = (n: NilaiNutrisi) => {
 
 export function Nutrisi({ hasil }: { hasil: Hasil }) {
   return (
-    <ul>
+    <ul className="dua:grid dua:grid-cols-2 dua:gap-x-10">
       {hasil.nutrisi.map((n) => {
         const acuan = n.lo || n.hi
         return (
