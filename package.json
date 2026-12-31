@@ -13,7 +13,7 @@
     "ikon": "node scripts/buat-ikon.mjs"
   },
   "dependencies": {
-    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/manrope": "^6.0.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",

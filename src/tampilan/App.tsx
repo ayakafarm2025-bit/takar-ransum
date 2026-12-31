@@ -61,7 +61,7 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
     const pasang = () => {
       const t = temaNyata(tema, mq.matches)
       document.documentElement.dataset.tema = t
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'gelap' ? '#1f1a16' : '#ffffff')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'gelap' ? '#110c09' : '#f5f3f1')
     }
     pasang()
     mq.addEventListener('change', pasang)
@@ -113,26 +113,26 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
         {gagal && <p role="alert" className="lebar my-2 font-bold text-red">Data tidak bisa disimpan di HP ini. Periksa sisa memori HP dan jangan memakai mode penyamaran.</p>}
         <main><Isi /></main>
         <div role="status" className="pointer-events-none fixed inset-x-0 bottom-20 z-20 px-4 text-center md:bottom-6 md:left-56">
-          {pesan && <span className="inline-block rounded-lg bg-ink px-4 py-2 font-medium text-bg">{pesan}</span>}
+          {pesan && <span className="inline-block rounded-full bg-ink px-5 py-2 font-medium text-bg">{pesan}</span>}
         </div>
         {adaBaru && !nanti && (
-          <div role="alert" className="fixed inset-x-2 bottom-20 z-10 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-xl border border-tepi bg-field p-3 shadow-lg md:bottom-6">
+          <div role="alert" className="fixed inset-x-2 bottom-20 z-10 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-2xl border border-line bg-field p-3 shadow-2xl md:bottom-6">
             <span className="flex-1 basis-40">Versi baru aplikasi sudah siap.</span>
             <button className="tombol" onClick={() => setNanti(true)}>Nanti</button>
             <button className="tombol utama" onClick={() => void updateServiceWorker(true)}>Perbarui</button>
           </div>
         )}
-        <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-field pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r">
-          <div className="hidden min-h-[73px] items-center gap-3 border-b border-line px-5 leading-tight md:flex">
+        <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 malam z-10 pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56">
+          <div className="hidden items-center gap-3 px-6 pt-8 pb-7 leading-tight md:flex">
             <Merek><b className="text-lg">Takar Ransum</b><br /><span className="text-sm text-soft">Ayaka Farm</span></Merek>
           </div>
-          <div className="mx-auto grid max-w-[640px] grid-cols-5 md:grid-cols-1 md:gap-1 md:p-3">
+          <div className="mx-auto grid max-w-[640px] grid-cols-5 md:grid-cols-1 md:gap-1.5 md:px-3">
             {TAB.map(([h, n, d, anak]) => {
               const aktif = h === hal || anak.includes(hal)
               return (
                 <a key={h} href={'#/' + h} aria-current={aktif ? 'page' : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[13px] md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-base ${aktif ? 'font-bold text-ink md:bg-bg' : 'font-medium text-soft'}`}>
-                  <span className={`grid h-7 w-14 place-items-center rounded-full md:w-6 ${aktif ? 'bg-utama text-di-utama md:bg-transparent md:text-aksen' : ''}`}>
+                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[13px] md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-base ${aktif ? 'font-semibold text-ink md:bg-line' : 'font-medium text-soft hover:text-ink'}`}>
+                  <span className={`grid h-7 w-14 place-items-center rounded-full md:w-6 ${aktif ? 'bg-line text-aksen md:bg-transparent' : ''}`}>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>
                   </span>
                   {n}

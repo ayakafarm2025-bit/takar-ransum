@@ -26,7 +26,7 @@ export function HalFormula() {
           <div className="panel"><p>Belum ada formula. Buat campuran di halaman Hitung, lalu tekan Simpan formula.</p><button className="tombol utama mt-3" onClick={() => buka('hitung')}>Ke halaman Hitung</button></div>
         )}
         {!!daftar?.length && <button className="tombol" onClick={() => buka('bandingkan')}>Bandingkan dua formula</button>}
-        <ul className="mt-4 grid gap-4 empty:hidden lg:grid-cols-2 lg:items-start">
+        <ul className="mt-4 grid gap-4 empty:hidden dua:grid-cols-2 dua:items-start">
           {daftar?.map(({ f, h }) => (
             <li key={f.id} data-testid="formula" className="panel">
               <div className="flex items-start justify-between gap-3">
