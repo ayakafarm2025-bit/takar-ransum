@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Takar Ransum Unggas</title>
+<meta name="claude:search" content="Aplikasi penghitung ransum unggas berbahasa Indonesia untuk ayam petelur, ayam KUB, itik petelur dan bebek pedaging. Pengguna memilih ternak, fase, bahan dan harga, lalu aplikasi mencari campuran termurah yang memenuhi target nutrisi, lengkap dengan takaran kg, biaya dan cara mencampur. Tampilan kuning jagung dengan gambar karung pakan berlapis. Nama lain: kalkulator pakan, formulasi pakan, feed formulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130a);--ink:light-dark(#1d1708,#f8efd6);--corn:light-dark(#fbc81c,#4a3703);--line:light-dark(#d9d2bf,#453c26);--soft:light-dark(#5c533d,#c4b893);--red:light-dark(#c3210f,#ff8a75);--ok:light-dark(#22692f,#8fd08f);--field:light-dark(#fff,#241d0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:30px;margin-bottom:6px}p{margin:0 0 12px;max-width:68ch}
+.band{padding:28px max(16px,calc((100vw - 1160px)/2))}
+.corn{background:var(--corn)}.muted{color:var(--soft);font-size:14px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 10px;width:100%}
+.corn input,.corn select,.corn button{border-color:var(--ink)}
+button{cursor:pointer;font-weight:700;width:auto;padding-inline:16px}
+button[aria-pressed=true],button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{font-size:14px;font-weight:500;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:grid;gap:18px}.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.wide{grid-column:1/-1}
+.sack{width:100%;max-width:480px;display:block;margin:auto}.sack text{font:500 14px Barlow,sans-serif;fill:var(--ink)}.sack .n{font-weight:700}
+.cost{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 18px;border-top:2px solid var(--ink);padding-top:10px;margin-top:8px}
+.cost b{display:block;font:800 clamp(23px,6vw,34px)/1.1 "Barlow Condensed",sans-serif}.cost span{font-size:14px}
+#state{font-weight:700;margin:14px 0 0}
+@media(min-width:800px){.top{grid-template-columns:1fr 1fr;align-items:center;gap:48px}.pick{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<section class="band corn"><div class="top">
+<div><h1>Takar Ransum Unggas</h1><p style="margin-top:8px">Campuran termurah yang memenuhi kebutuhan nutrisi ternak Anda.</p>
+<div class="pick" id="pick" role="group" aria-label="Jenis unggas"></div>
+<div class="set"><label class="wide">Fase<select id="fase"></select></label>
+<label>Jumlah ternak (ekor)<input id="ekor" type="number" min="1" inputmode="numeric"></label>
+<label>Makan (gram/ekor/hari)<input id="gram" type="number" min="1" inputmode="numeric"></label>
+<label class="wide">Sekali campur (kg)<input id="batch" type="number" min="1" inputmode="decimal"></label></div>
+<p id="state" role="status"></p></div>
+<div><svg class="sack" id="sack" viewBox="0 0 380 350" role="img" aria-label="Isi karung ransum menurut bahan"></svg><div class="cost" id="cost"></div>
+<p style="font-size:14px;margin:10px 0 0">Memakai harga contoh sampai Anda mengisinya sendiri di bagian Bahan dan harga.</p></div>
+</div></section>
+<style>
+.two{display:grid;gap:36px}@media(min-width:800px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 0 9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left;padding-left:0}th{font-size:14px;font-weight:500;color:var(--soft)}td input{width:96px;text-align:right}
+.nut{padding:9px 0;border-bottom:1px solid var(--line)}.nut div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar{height:12px;background:var(--line);border-radius:2px;position:relative;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--ok);border-radius:2px}.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.bad .bar i{background:var(--red)}.bad b{color:var(--red)}
+</style>
+<section class="band two">
+<div><h2>Takaran campuran</h2>
+<div class="row" style="margin:10px 0" role="group" aria-label="Cara menghitung"><button id="mAuto">Otomatis termurah</button><button id="mMan">Atur sendiri</button></div>
+<p class="muted" id="modeTxt"></p>
+<table><thead><tr><th>Bahan</th><th>%</th><th>Kg</th><th>Rupiah</th></tr></thead><tbody id="mix"></tbody></table>
+<div class="row" style="margin-top:14px"><button class="main" id="copy">Salin untuk WhatsApp</button><button id="save">Simpan formula</button></div><p class="muted" id="msg" role="status" style="margin-top:8px"></p>
+<div id="saved"></div></div>
+<div><h2>Nutrisi dibanding target</h2><p class="muted">Garis tegak adalah batas minimum. Untuk serat, garis adalah batas maksimum.</p><div id="nut"></div>
+<details style="margin-top:14px"><summary><b>Ubah target nutrisi</b></summary><div class="set" id="tgt"></div><button id="tReset" style="margin-top:10px">Kembalikan target</button></details>
+<p class="muted" id="src" style="margin-top:14px"></p></div>
+</section>
+<style>
+.ing{border-bottom:1px solid var(--line);padding:10px 0}.ing>div{display:grid;grid-template-columns:44px minmax(0,1fr) 116px;gap:8px;align-items:center}
+.ing input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--red)}.ing summary{color:var(--soft);font-size:14px;margin:4px 0 0 52px;cursor:pointer;min-height:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:8px 0}
+#ings{display:grid;column-gap:56px}@media(min-width:800px){#ings{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" style="border-top:1px solid var(--line)"><h2>Bahan dan harga</h2>
+<p>Centang bahan yang tersedia, lalu isi harga per kg di tempat Anda. Semua harga awal hanya contoh.</p>
+<div id="ings"></div>
+<div class="row" style="margin-top:16px"><input id="newName" placeholder="Nama bahan baru" aria-label="Nama bahan baru" maxlength="40" style="flex:1 1 200px;width:auto"><button id="add">Tambah bahan</button><button id="reset">Kembalikan semua bahan</button></div></section>
+<style>.steps{padding-left:22px;max-width:70ch}.steps li{margin-bottom:8px}</style>
+<section class="band corn two"><div><h2>Cara mencampur</h2><ol class="steps">
+<li>Timbang semua bahan. Giling jagung dan bahan yang masih kasar.</li>
+<li id="pre"></li>
+<li>Aduk bahan berjumlah besar sampai rata, lalu masukkan campuran dari langkah sebelumnya.</li>
+<li>Tuang minyak terakhir, sedikit demi sedikit sambil diaduk.</li>
+<li>Simpan di atas palet, kering dan tertutup. Habiskan dalam 2 sampai 3 minggu.</li></ol></div>
+<div><h2>Sebelum dipakai</h2><ol class="steps">
+<li>Mutu dedak, tepung ikan dan bungkil sangat berbeda antar pemasok. Ganti angka nutrisinya dengan hasil lab bila ada.</li>
+<li>Jangan pakai bahan berjamur, tengik atau menggumpal.</li>
+<li>Pakan fase bertelur tinggi kalsium. Jangan diberikan ke ternak muda atau pedaging.</li>
+<li>Ganti pakan bertahap 5 sampai 7 hari dan coba dulu pada sebagian kecil ternak.</li>
+<li>Ikuti dosis premix pada label merek yang Anda pakai.</li></ol></div></section>
+<section class="band"><h2>Asal angka</h2>
+<p>Ayam KUB dan batas bahan ayam: materi pakan <a href="https://jatim.brmp.pertanian.go.id/storage/assets/uploads/file/RGq9M04zJbCQXnvuJNfRHVlUCjEZkGgNTLNVDnfX.pdf">BRMP Jawa Timur</a>. Itik, bebek Pekin dan sebagian besar bahan: <a href="https://core.ac.uk/download/236128362.pdf">Ketaren, Wartazoa 2002</a>. Protein, kalsium dan serat ayam petelur produksi: SNI 8290.5:2016 menurut <a href="https://journal.ipb.ac.id/index.php/jurnalintp/article/download/57018/28978">jurnal IPB</a>.</p>
+<p class="muted">Angka lain adalah nilai umum yang perlu diperiksa ahli nutrisi: ayam petelur starter dan grower, asam amino dan energi ayam petelur produksi, fosfor tersedia bahan nabati, batas bahan itik muda, serta jumlah makan harian. Data yang Anda isi hanya tersimpan di peramban ini.</p></section>
+</main>
+<script>
+/*CORE*/
+const NK=['pk','em','sk','ca','p','lys','met'];
+const NN={pk:['Protein kasar','%'],em:['Energi metabolis','kkal/kg'],sk:['Serat kasar','%'],ca:['Kalsium','%'],p:['Fosfor tersedia','%'],lys:['Lisin','%'],met:['Metionin','%']};
+// t: [pk,em,skMax,caMin,caMax,p,lys,met], g: gram/ekor/hari, k: kolom batas bahan
+const GU='Acuan umum, belum diambil dari satu standar resmi.',KU='BRMP Jawa Timur.',KE='Ketaren (2002), mengutip Sinurat (2000).',NR='Ketaren (2002), mengutip NRC (1994).';
+const T={petelur:{n:'Ayam petelur',f:[['Starter, 0–6 minggu',[19,2850,6,.9,1.1,.42,1,.4],30,0,GU],['Grower, 7–17 minggu',[15.5,2700,7,.9,1.1,.38,.7,.32],70,1,GU],['Produksi, 18 minggu ke atas',[16.5,2700,7,3.6,4.25,.35,.8,.38],115,2,'SNI 8290.5:2016 untuk protein, serat dan kalsium (SNI 3,25–4,25%; aplikasi memakai minimal 3,6%). Lainnya acuan umum.']]},
+kub:{n:'Ayam KUB',f:[['Starter, 0–12 minggu',[17.5,2800,7,.9,1.1,.4,.9,.3],45,0,KU],['Grower, 12–20 minggu',[16,2800,7,.9,1.1,.4,.8,.28],75,1,KU],['Bertelur, di atas 20 minggu',[15.6,2650,8,3.2,4,.3,.77,.33],90,2,KU]]},
+itik:{n:'Itik petelur',f:[['Starter, 0–8 minggu',[17,3100,7,.6,1,.6,1.05,.37],60,3,KE],['Grower, 9–20 minggu',[15,2700,10,.6,1,.6,.74,.29],110,4,KE],['Bertelur, di atas 20 minggu',[17,2700,10,2.9,3.25,.6,1.05,.37],160,5,KE]]},
+bebek:{n:'Bebek pedaging',f:[['Starter, 0–2 minggu',[22,2900,7,.65,1,.4,.9,.4],60,3,NR+' Untuk Pekin.'],['Pembesaran, 2–7 minggu',[16,3000,10,.6,1,.3,.65,.3],180,4,NR+' Untuk Pekin.']]}};
+// nama, harga, [pk,em,sk,ca,p,lys,met], batas maks [ayam S,G,L, itik S,G,L], aktif, warna, min, catatan
+const B0=[
+['jagung','Jagung giling',6000,[8.5,3300,3.78,.02,.08,.2,.18],[70,70,70,70,70,70],1,'#f2a50c',0,'Pastikan kering dan bebas jamur.'],
+['dedak','Dedak / bekatul',4000,[12,2400,13.82,.2,.22,.45,.25],[5,10,25,15,40,50],1,'#b98a4e',0,'Pilih yang segar dan tidak bercampur sekam.'],
+['menir','Menir beras',7500,[10.2,2660,1.57,.09,.05,.3,.17],[40,40,40,40,40,40],0,'#e8dcc0',0,''],
+['gaplek','Tepung gaplek (ubi kayu)',3500,[2,3200,3.81,.33,.05,.07,.01],[10,10,10,10,20,30],0,'#d8cbb0',0,'Harus kering. Ubi kayu mentah mengandung racun sianida.'],
+['sbm','Bungkil kedelai',8500,[44,2240,8.62,.32,.25,2.6,.5],[30,30,40,40,40,40],1,'#8a5a1f',0,''],
+['ikan','Tepung ikan',14000,[55,2960,5.66,5.3,2.8,5.07,1.79],[5,5,6,8,8,8],1,'#6f6a62',0,'Waspadai campuran pasir dan garam.'],
+['mbm','Tepung daging dan tulang',9500,[50,2150,3,10,5,2.6,.7],[4,5,5,4,5,5],0,'#7b3f2c',0,''],
+['kelapa','Bungkil kelapa',4500,[18.6,1410,13.39,.14,.2,.55,.3],[5,15,20,5,20,30],0,'#5f4630',0,'Mudah tengik dan berjamur.'],
+['sawit','Bungkil inti sawit',3000,[18.7,2050,11.57,.21,.16,.61,.34],[5,10,10,5,10,20],0,'#4a3a2a',0,''],
+['keong','Tepung keong',6000,[44,2700,7.81,.69,.35,2.6,.89],[0,3,5,5,15,20],0,'#55655c',0,'Rebus dulu sebelum dikeringkan dan digiling.'],
+['udang','Tepung kepala udang',5000,[30,2000,21.42,7.86,.9,1.5,.57],[0,3,5,5,15,20],0,'#d9705a',0,''],
+['kons','Konsentrat petelur',9000,[33,2100,6,11,1.2,1.9,.85],[0,0,40,0,0,40],0,'#94712d',0,'Isi angka sesuai label. Biasanya sudah mengandung premix dan garam.'],
+['minyak','Minyak sawit',17000,[0,8600,0,0,0,0,0],[5,5,5,5,5,5],1,'#e2661a',0,''],
+['kapur','Tepung batu (kapur pakan)',900,[0,0,0,38,0,0,0],[3,3,11,3,3,10],1,'#bdb8ac',0,'Gunakan kapur pakan, bukan kapur bangunan.'],
+['dcp','DCP',11000,[0,0,0,22,18,0,0],[4,4,4,4,4,4],1,'#9aa0a3',0,''],
+['garam','Garam',2500,[0,0,0,0,0,0,0],[.25,.25,.25,.25,.25,.25],1,'#cfd6d8',.25,''],
+['premix','Premix vitamin-mineral',30000,[0,0,0,0,0,0,0],[.5,.5,.5,.5,.5,.5],1,'#c3210f',.5,'Samakan dosis dengan label.'],
+['met','DL-metionin',55000,[58,3600,0,0,0,0,99],[.4,.4,.4,.4,.4,.4],1,'#e9b4a8',0,''],
+['lys','L-lisin HCl',30000,[94,4000,0,0,0,78,0],[.4,.4,.4,.4,.4,.4],1,'#d3a0c0',0,'']];
+const fresh=k=>B0.map(b=>({id:b[0],n:b[1],rp:b[2],v:[...b[3]],max:b[4][k],on:!!b[5],c:b[6],min:b[7],note:b[8]}));
+// Simpleks dengan kelonggaran berpenalti: selalu memberi campuran terdekat walau target mustahil
+function solve(ing,t){
+ const n=ing.length,rows=[];const lb=ing.map(i=>Math.min(i.min,i.max)/100),ub=ing.map(i=>Math.max(0,i.max/100-Math.min(i.min,i.max)/100));
+ const add=(a,b,ty,w)=>rows.push({a,b:b-a.reduce((s,x,j)=>s+x*lb[j],0),ty,w});
+ add(ing.map(()=>1),1,'=',1e8);
+ const mn=(i,b,w=1e6)=>b>0&&add(ing.map(x=>x.v[i]/b),1,'>',w),mx=(i,b,w=1e6)=>b>0&&add(ing.map(x=>x.v[i]/b),1,'<',w);
+ mn(0,t[0]);mx(0,t[0]+3,1e5);mn(1,t[1]);mx(2,t[2]);mn(3,t[3]);mx(3,t[4]);mn(4,t[5]);mn(5,t[6]);mn(6,t[7]);
+ ub.forEach((u,j)=>rows.push({a:ing.map((_,k)=>k==j?1:0),b:u,ty:'u'}));
+ const cost=ing.map(i=>+i.rp||0),cols=[...cost],ex=[];
+ rows.forEach((r,i)=>{const p=(s,c)=>{ex.push([i,s]);cols.push(c);return cols.length-1};
+  let d,s;if(r.ty=='u')s=p(1,0);else if(r.ty=='<'){s=p(1,0);d=p(-1,r.w)}else if(r.ty=='>'){d=p(1,r.w);s=p(-1,0)}else{d=p(1,r.w);s=p(-1,r.w)}
+  r.neg=r.b<0;r.basis=r.ty=='u'?s:r.ty=='<'?(r.neg?d:s):(r.neg?s:d)});
+ const N=cols.length,A=rows.map((r,i)=>{const z=new Float64Array(N+1);r.a.forEach((x,j)=>z[j]=x);ex.forEach(([k,s],j)=>{if(k==i)z[n+j]=s});z[N]=r.b;if(r.neg)for(let j=0;j<=N;j++)z[j]=-z[j];return z}),B=rows.map(r=>r.basis);
+ const z=new Float64Array(N+1);for(let j=0;j<=N;j++){z[j]=j<N?cols[j]:0;A.forEach((r,i)=>z[j]-=cols[B[i]]*r[j])}
+ for(let it=0;it<3000;it++){let e=-1,m=-1e-6;for(let j=0;j<N;j++)if(it<400?z[j]<m:(e<0&&z[j]<-1e-6)){m=z[j];e=j}
+  if(e<0)break;let l=-1,q=Infinity;A.forEach((r,i)=>{if(r[e]>1e-10){const x=r[N]/r[e];if(x<q-1e-12||(x<=q+1e-12&&l>=0&&B[i]<B[l])){q=x;l=i}}});
+  if(l<0)break;const P=A[l],pv=P[e];for(let j=0;j<=N;j++)P[j]/=pv;
+  A.forEach((r,i)=>{if(i!=l&&r[e]){const f=r[e];for(let j=0;j<=N;j++)r[j]-=f*P[j]}});const f=z[e];for(let j=0;j<=N;j++)z[j]-=f*P[j];B[l]=e}
+ const x=[...lb];B.forEach((b,i)=>{if(b<n)x[b]+=A[i][N]});return x.map(v=>Math.max(0,v)*100)}
+function calc(ing,pct){const s=pct.reduce((a,b)=>a+b,0)||1,q=pct.map(x=>x/s);return{sum:s,v:NK.map((_,i)=>ing.reduce((a,g,j)=>a+g.v[i]*q[j],0)),rp:ing.reduce((a,g,j)=>a+(+g.rp||0)*q[j],0)}}
+function check(v,t){return[[v[0]>=t[0]*.997,t[0],0],[v[1]>=t[1]*.997,t[1],0],[v[2]<=t[2]*1.003,0,t[2]],[v[3]>=t[3]*.99&&v[3]<=t[4]*1.01,t[3],t[4]],[v[4]>=t[5]*.99,t[5],0],[v[5]>=t[6]*.99,t[6],0],[v[6]>=t[7]*.99,t[7],0]]}
+/*END*/
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=(x,d=0)=>(+x||0).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}),num=x=>{x=parseFloat(String(x).replace(',','.'));return isFinite(x)&&x>=0?x:0};
+const KEY='takar-ransum-v1';let S;
+const start=()=>({a:'petelur',f:2,ekor:500,gram:115,batch:100,t:[...T.petelur.f[2][1]],b:fresh(2),mode:'auto',kg:{},saved:[]});
+const ph=()=>T[S.a].f[S.f];let R={ing:[],pct:[],r:null};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function setPhase(){const p=ph(),k=p[3];S.t=[...p[1]];S.gram=p[2];S.b.forEach(b=>{const o=B0.find(x=>x[0]==b.id);if(o)b.max=o[4][k]});if(S.mode=='man')S.mode='auto';S.kg={};forms()}
+function forms(){
+ $('pick').innerHTML=Object.entries(T).map(([k,x])=>`<button data-a="${k}" aria-pressed="${k==S.a}">${x.n}</button>`).join('');
+ $('fase').innerHTML=T[S.a].f.map((x,i)=>`<option value="${i}"${i==S.f?' selected':''}>${x[0]}</option>`).join('');
+ for(const k of['ekor','gram','batch'])$(k).value=S[k];
+ const L=['Protein min (%)','Energi min (kkal/kg)','Serat maks (%)','Kalsium min (%)','Kalsium maks (%)','Fosfor tersedia min (%)','Lisin min (%)','Metionin min (%)'];
+ $('tgt').innerHTML=S.t.map((v,i)=>`<label>${L[i]}<input id="t${i}" data-t="${i}" type="number" step="any" value="${+v}"></label>`).join('');
+ $('src').textContent='Sumber target: '+ph()[4];ings();draw()}
+function ings(){$('ings').innerHTML=S.b.map((b,i)=>`<div class="ing"><div><input type="checkbox" id="on-${i}" data-on="${i}"${b.on?' checked':''} aria-label="Pakai ${esc(b.n)}"><label for="on-${i}" style="font-size:16px">${esc(b.n)}</label><input type="number" id="rp-${i}" data-i="${i}" data-k="rp" value="${+b.rp}" min="0" inputmode="numeric" aria-label="Harga ${esc(b.n)} per kg"></div>
+<details><summary>Batas dan nutrisi</summary>${b.note?`<p class="muted" style="margin:4px 0">${esc(b.note)}</p>`:''}<div class="grid"><label>Min %<input id="mn-${i}" type="number" step="any" data-i="${i}" data-k="min" value="${+b.min}"></label><label>Maks %<input id="mx-${i}" type="number" step="any" data-i="${i}" data-k="max" value="${+b.max}"></label>${NK.map((k,j)=>`<label>${NN[k][0].replace(' metabolis','').replace(' tersedia','')}<input id="v${j}-${i}" type="number" step="any" data-i="${i}" data-v="${j}" value="${+b.v[j]}"></label>`).join('')}</div>${b.own?`<button data-del="${i}">Hapus bahan</button>`:''}</details></div>`).join('')}
+function draw(skip){
+ const on=S.b.filter(b=>b.on),bat=S.batch||100,man=S.mode=='man';let pct;
+ if(man){const kg=on.map(b=>num(S.kg[b.id])),s=kg.reduce((a,b)=>a+b,0)||1;pct=kg.map(x=>x/s*100)}
+ else{pct=on.length?solve(on,S.t).map(x=>Math.round(x*100)/100):[];const s=pct.reduce((a,b)=>a+b,0);if(Math.abs(s-100)<.2&&pct.length){pct[pct.indexOf(Math.max(...pct))]+=100-s}}
+ const tot=man?on.reduce((a,b)=>a+num(S.kg[b.id]),0):bat,r=calc(on,pct),c=check(r.v,S.t),sum=pct.reduce((a,b)=>a+b,0),short=!man&&sum<99.8;R={on,pct,r,tot};
+ $('mAuto').setAttribute('aria-pressed',!man);$('mMan').setAttribute('aria-pressed',man);
+ $('modeTxt').textContent=man?`Ketik kg setiap bahan. Total sekarang ${nf(tot,2)} kg.`:`Dihitung ulang setiap kali harga, bahan atau target berubah. Total ${nf(bat)} kg.`;
+ if(!skip)$('mix').innerHTML=on.map((b,i)=>man||pct[i]>.004?`<tr><td>${esc(b.n)}</td><td id="p-${i}"></td><td>${man?`<input id="kg-${i}" type="number" step="any" min="0" data-kg="${esc(b.id)}" value="${+num(S.kg[b.id]).toFixed(2)}" aria-label="Kg ${esc(b.n)}">`:nf(pct[i]*bat/100,2)}</td><td id="r-${i}"></td></tr>`:'').join('');
+ on.forEach((b,i)=>{if($('p-'+i)){$('p-'+i).textContent=nf(pct[i],2);$('r-'+i).textContent=nf(pct[i]/100*tot*b.rp)}});
+ const bad=NK.filter((_,i)=>!c[i][0]);
+ $('nut').innerHTML=NK.map((k,i)=>{const[ok,lo,hi]=c[i],d=k=='em'?0:k=='pk'||k=='sk'?1:2,ref=lo||hi,w=ref?Math.min(100,r.v[i]/ref*66):0;
+  return`<div class="nut${ok?'':' bad'}"><div><span>${NN[k][0]}</span><span><b>${nf(r.v[i],d)}</b> ${NN[k][1]} · ${ok?'cukup':lo&&r.v[i]<lo?'kurang':'berlebih'}</span></div><div class="bar"><i style="width:${w}%"></i>${ref?'<u style="left:66%"></u>':''}</div><span class="muted">Target ${lo?nf(lo,d)+(hi?'–'+nf(hi,d):' atau lebih'):'maks '+nf(hi,d)}</span></div>`}).join('');
+ $('state').textContent=!on.length?'Pilih minimal satu bahan.':short?'Batas maksimum bahan terlalu ketat. Tambah bahan atau naikkan batasnya.':bad.length?'Belum memenuhi target: '+bad.map(k=>NN[k][0].toLowerCase()).join(', ')+'. '+(man?'Ubah takaran.':'Ini campuran terdekat. Tambah pilihan bahan.'):'Semua target nutrisi terpenuhi.';
+ const day=S.ekor*S.gram/1000;
+ $('cost').innerHTML=[['Rp'+nf(r.rp),'per kg pakan'],[nf(day,1)+' kg','kebutuhan per hari'],['Rp'+nf(day*r.rp),'biaya per hari']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const small=on.filter((b,i)=>pct[i]>.004&&pct[i]<2&&b.id!='minyak').map(b=>b.n);$('pre').textContent=small.length?`Campur dulu bahan sedikit (${small.join(', ')}) dengan 2 sampai 5 kg jagung atau dedak per 100 kg ransum.`:'Campur dulu bahan yang jumlahnya di bawah 2 persen dengan sebagian jagung atau dedak.';
+ sack(on,pct);if(!skip)savedList();keep()}
+function sack(on,pct){
+ let it=on.map((b,i)=>({n:b.n.split(' (')[0].split(' / ')[0],p:pct[i],c:b.c})).filter(x=>x.p>.004).sort((a,b)=>b.p-a.p);const rest=it.slice(6),h=258,y0=322;it=it.slice(0,6);
+ if(rest.length)it.push({n:'Bahan kecil',p:rest.reduce((a,b)=>a+b.p,0),c:'#c3210f'});
+ let y=y0,g='',L=[];it.forEach((x,i)=>{const d=x.p/100*h,w=i%2?5:-5;y-=d;g+=`<path d="M0 ${y} q52 ${w} 104 0 t104 0 V${y+d+6} H0Z" fill="${x.c}"/>`;L.push({y:y+d/2,x})});
+ let last=350;L.forEach(l=>{l.t=Math.min(l.y,last-36);last=l.t});let top=16;[...L].reverse().forEach(l=>{if(l.t<top)l.t=top;top=l.t+36});
+ $('sack').innerHTML=`<defs><clipPath id="cp"><path d="M34 46 Q20 180 14 306 Q14 330 40 332 H168 Q194 330 194 306 Q188 180 174 46Z"/></clipPath><linearGradient id="sh"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
+<ellipse cx="108" cy="334" rx="106" ry="9" fill="#000" opacity=".2"/><g clip-path="url(#cp)"><rect width="210" height="350" fill="#efe3c4"/>${g}<rect width="210" height="350" fill="url(#sh)"/></g>
+<path d="M28 24 Q104 6 180 24 L184 50 Q104 66 24 50Z" fill="#efe3c4" stroke="#1d1708" stroke-width="2.5"/><path d="M36 41 Q104 55 172 41" fill="none" stroke="#c3210f" stroke-width="3" stroke-dasharray="7 5"/>
+<path d="M24 50 Q18 180 14 306 Q14 332 40 332 H168 Q194 332 194 306 Q190 180 184 50" fill="none" stroke="#1d1708" stroke-width="2.5"/>`+L.map(l=>`<path d="M186 ${l.y} L212 ${l.t}" stroke="var(--ink)" fill="none"/><text class="n" x="218" y="${l.t-1}">${nf(l.x.p,1)}%</text><text x="218" y="${l.t+14}">${esc(l.x.n.length>22?l.x.n.slice(0,21)+'…':l.x.n)}</text>`).join('')}
+function text(){return`*Ransum ${T[S.a].n}* (${ph()[0]})\n${nf(R.tot,1)} kg\n\n`+R.on.map((b,i)=>R.pct[i]>.004?`- ${b.n}: ${nf(R.pct[i]*R.tot/100,2)} kg`:'').filter(Boolean).join('\n')+`\n\nProtein ${nf(R.r.v[0],1)}%, energi ${nf(R.r.v[1])} kkal/kg, kalsium ${nf(R.r.v[3],2)}%\nBiaya Rp${nf(R.r.rp)}/kg\n${$('state').textContent}`}
+function savedList(){$('saved').innerHTML=S.saved.length?'<h2 style="margin-top:22px;font-size:24px">Formula tersimpan</h2>'+S.saved.map((x,i)=>`<div class="row" style="align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1 1 170px">${esc(x.n)}<br><span class="muted">${esc(x.d)} · Rp${nf(x.rp)}/kg</span></span><button data-load="${i}">Buka</button><button data-rm="${i}">Hapus</button></div>`).join(''):''}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.a){S.a=d.a;S.f=T[d.a].f.length-1;setPhase()}
+ else if(b.id=='mAuto'){S.mode='auto';draw()}
+ else if(b.id=='mMan'){if(S.mode!='man'){S.kg={};R.on.forEach((b,i)=>S.kg[b.id]=+(R.pct[i]*R.tot/100).toFixed(3));S.mode='man';draw()}}
+ else if(b.id=='tReset'){S.t=[...ph()[1]];forms()}
+ else if(b.id=='reset'){if(d.sure){S.b=fresh(ph()[3]);S.mode='auto';b.textContent='Kembalikan semua bahan';delete d.sure;forms()}else{d.sure=1;b.textContent='Tekan lagi untuk menghapus perubahan'}}
+ else if(b.id=='add'){const n=$('newName').value.trim();if(n){S.b.push({id:'own'+Date.now(),n,rp:0,v:[0,0,0,0,0,0,0],max:20,min:0,on:false,c:'#7a8f3c',note:'Isi harga dan nutrisi dulu, baru centang.',own:1});$('newName').value='';ings();keep();$('ings').lastElementChild.querySelector('details').open=true}else $('newName').focus()}
+ else if(d.del){S.b.splice(+d.del,1);ings();draw()}
+ else if(b.id=='save'){const {saved,...c}=S;S.saved.unshift({n:T[S.a].n+', '+ph()[0],d:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),rp:R.r.rp,s:JSON.parse(JSON.stringify(c))});S.saved=S.saved.slice(0,30);savedList();keep();$('msg').textContent='Formula tersimpan di peramban ini.'}
+ else if(d.load){const sv=S.saved;S={...JSON.parse(JSON.stringify(sv[+d.load].s)),saved:sv};forms();scrollTo(0,0)}
+ else if(d.rm){S.saved.splice(+d.rm,1);savedList();keep()}
+ else if(b.id=='copy'){const t=text();Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>$('msg').textContent='Tersalin. Tempel di WhatsApp.').catch(()=>{$('msg').innerHTML='<textarea id="ct" readonly rows="9" style="width:100%;font:inherit"></textarea>Tekan lama pada teks untuk menyalin.';$('ct').value=t;$('ct').select()})}});
+$('fase').addEventListener('change',e=>{S.f=+e.target.value;setPhase()});
+document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
+ if(['ekor','gram','batch'].includes(x.id)){S[x.id]=num(x.value);draw()}
+ else if(d.t){S.t[+d.t]=num(x.value);draw()}
+ else if(d.on){S.b[+d.on].on=x.checked;draw()}
+ else if(d.k){S.b[+d.i][d.k]=num(x.value);draw()}
+ else if(d.v){S.b[+d.i].v[+d.v]=num(x.value);draw()}
+ else if(d.kg){S.kg[d.kg]=num(x.value);draw(true)}});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const boot=d=>{let s=d&&d.b?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=s&&T[s.a]&&T[s.a].f[s.f]&&Array.isArray(s.b)?{...start(),...s}:start();forms()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

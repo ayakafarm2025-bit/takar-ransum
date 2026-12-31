@@ -1,0 +1,267 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test, type Page } from '@playwright/test'
+
+const buka = async (page: Page, h = 'hitung') => { await page.goto('/#/' + h); await expect(page.getByRole('heading', { level: 1 })).toBeVisible() }
+const tab = (page: Page, n: string) => page.getByRole('navigation').getByRole('link', { name: n }).click()
+const simpan = async (page: Page, nama: string) => {
+  await page.getByRole('button', { name: /^Simpan (formula|sebagai baru)$/ }).click()
+  await page.getByLabel('Nama formula').fill(nama)
+  await page.getByRole('dialog').getByRole('button', { name: 'Simpan' }).click()
+  await expect(page.getByText('Formula tersimpan di HP ini.')).toBeVisible()
+}
+
+/** Tidak ada geseran samping dan semua sasaran sentuh minimal 44 px. */
+async function periksaTataLetak(page: Page) {
+  const hasil = await page.evaluate(() => {
+    const kecil: string[] = []
+    for (const e of document.querySelectorAll<HTMLElement>('#layar :is(button,a,input,select,textarea,summary)')) {
+      if (!e.checkVisibility()) continue
+      const r = (e.matches('[type=checkbox]') ? e.closest('label')! : e).getBoundingClientRect()
+      if (r.height < 43.99 || r.width < 43.99) kecil.push(`${e.tagName} ${e.textContent || e.getAttribute('aria-label')} ${r.width}x${r.height}`)
+    }
+    const luar = [...document.querySelectorAll('#layar *')].filter((e) => e.checkVisibility() && !e.closest('svg') && !e.matches('.sr-only, dialog:not([open]) *') && e.getBoundingClientRect().right > innerWidth + 0.5).map((e) => e.outerHTML.slice(0, 90))
+    return { kecil, luar, lebar: document.documentElement.scrollWidth, layar: innerWidth }
+  })
+  expect(hasil.kecil).toEqual([])
+  expect(hasil.luar).toEqual([])
+  expect(hasil.lebar).toBeLessThanOrEqual(hasil.layar)
+}
+
+test('semua halaman pas di 360 px dan tombol minimal 44 px', async ({ page }) => {
+  await buka(page)
+  await page.getByText('Ubah target nutrisi').click()
+  await periksaTataLetak(page)
+  await page.getByRole('button', { name: 'Atur sendiri' }).click()
+  await periksaTataLetak(page)
+  await simpan(page, 'KandangDenganNamaPanjangSekaliTanpaSpasiSamaSekaliUntukUji')
+  for (const h of ['formula', 'belanja', 'bandingkan', 'lainnya', 'panduan', 'data', 'bahan']) {
+    await buka(page, h)
+    if (h === 'bahan') { await page.locator('summary').nth(0).click(); await page.locator('summary').nth(3).click() }
+    await periksaTataLetak(page)
+  }
+})
+
+test('formula bawaan memakai format Indonesia, tanda harga contoh, dan peringatan kalsium', async ({ page }) => {
+  await buka(page)
+  await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
+  await expect(page.getByText('16,5%').first()).toBeVisible()
+  await expect(page.getByTestId('status')).toContainText('Semua target nutrisi terpenuhi.')
+  await expect(page.getByTestId('status')).toContainText('belum terverifikasi')
+  await expect(page.getByTestId('total-persen')).toHaveText('100,00')
+  await expect(page.getByText('harga contoh').first()).toBeVisible()
+  await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Bebek pedaging' }).click()
+  await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging')).toHaveCount(0)
+})
+
+test('isian menerima koma dan titik; harga tercatat di riwayat', async ({ page }) => {
+  await buka(page, 'bahan')
+  const harga = page.getByLabel('Harga Jagung giling per kg')
+  for (const x of ['6.500', '6500']) { await harga.fill(x); await harga.blur(); await expect(harga).toHaveValue('6.500') }
+  await expect(page.getByRole('button', { name: 'Harga Jagung giling sudah sesuai' })).toHaveCount(0)
+  await page.locator('summary').first().click()
+  await expect(page.getByRole('listitem').filter({ hasText: /^\d+ \w+ \d{4}Rp6\.500$/ })).toBeVisible()
+  const maks = page.getByLabel('Maksimum (%)')
+  for (const x of ['62.5', '62,5']) { await maks.fill(x); await maks.blur(); await expect(maks).toHaveValue('62,5') }
+  await maks.fill('abc')
+  await expect(page.getByText('Isi dengan angka.')).toBeVisible()
+})
+
+test('target tidak tercapai menyebut nutrisinya, batas mustahil memberi pesan', async ({ page }) => {
+  await buka(page, 'bahan')
+  for (const b of ['Bungkil kedelai', 'Tepung ikan']) await page.getByRole('checkbox', { name: b }).uncheck()
+  await tab(page, 'Hitung')
+  await expect(page.getByTestId('status')).toContainText(/Belum memenuhi target\. Kurang: .*protein kasar/)
+  await expect(page.getByText('Semua target nutrisi terpenuhi')).toHaveCount(0)
+  await tab(page, 'Bahan')
+  await page.getByRole('checkbox', { name: 'Jagung giling' }).uncheck()
+  await tab(page, 'Hitung')
+  await expect(page.getByTestId('status')).toContainText('Campuran tidak bisa mencapai 100%')
+  await expect(page.getByRole('button', { name: 'Salin untuk WhatsApp' })).toBeDisabled()
+})
+
+test('simpan, ubah, gandakan, ganti nama, hapus, dan bandingkan', async ({ page }) => {
+  await buka(page)
+  await simpan(page, 'Kandang A')
+  await page.getByLabel('Jumlah ternak (ekor)').fill('1.000')
+  await page.getByRole('button', { name: 'Simpan perubahan' }).click()
+  await expect(page.getByText('Perubahan tersimpan.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Jumlah ternak (ekor)')).toHaveValue('1.000')
+  await tab(page, 'Formula')
+  await page.getByRole('button', { name: 'Gandakan' }).click()
+  const salinan = page.getByTestId('formula').filter({ hasText: 'Kandang A (salinan)' })
+  await salinan.getByRole('button', { name: 'Ganti nama' }).click()
+  await page.getByLabel('Nama formula').fill('Kandang B')
+  await page.getByRole('dialog').getByRole('button', { name: 'Simpan' }).click()
+  await page.getByTestId('formula').filter({ hasText: 'Kandang B' }).getByRole('button', { name: 'Buka dan ubah' }).click()
+  await page.getByLabel('Fase').selectOption('0')
+  await page.getByRole('button', { name: 'Simpan perubahan' }).click()
+  await buka(page, 'bandingkan')
+  await page.getByLabel('Formula A').selectOption({ label: 'Kandang A' })
+  await page.getByLabel('Formula B').selectOption({ label: 'Kandang B' })
+  await expect(page.getByTestId('selisih')).toHaveText('Formula A lebih murah Rp873 per kg.')
+  await expect(page.getByText('fasenya berbeda')).toBeVisible()
+  await tab(page, 'Formula')
+  await page.getByTestId('formula').filter({ hasText: 'Kandang B' }).getByRole('button', { name: 'Hapus' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click()
+  await expect(page.getByTestId('formula')).toHaveCount(1)
+})
+
+test('formula murah yang belum memenuhi target tidak disebut lebih murah begitu saja', async ({ page }) => {
+  await buka(page)
+  await simpan(page, 'Lengkap')
+  await buka(page, 'bahan')
+  for (const b of ['Bungkil kedelai', 'Minyak sawit']) await page.getByRole('checkbox', { name: b }).uncheck()
+  await buka(page, 'bandingkan')
+  await expect(page.getByTestId('selisih')).toHaveText(/^Formula B lebih murah Rp[\d.]+ per kg, tetapi belum memenuhi target\.$/)
+})
+
+test('daftar belanja menurut hari dan kg', async ({ page }) => {
+  await buka(page, 'belanja')
+  await expect(page.getByTestId('belanja')).toContainText('Total 402,5 kg')
+  await page.getByRole('button', { name: 'Untuk berapa kg' }).click()
+  await page.getByLabel('Jumlah pakan (kg)').fill('1.000')
+  await expect(page.getByTestId('belanja')).toContainText('Total 1.000,0 kg')
+  await expect(page.getByTestId('belanja')).toContainText('448,10 kg')
+})
+
+test('cadangkan lalu pulihkan', async ({ page }) => {
+  await buka(page)
+  await simpan(page, 'Kandang A')
+  await buka(page, 'data')
+  const unduhan = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Simpan file cadangan' }).click()
+  const d = await unduhan
+  expect(d.suggestedFilename()).toMatch(/^cadangan-takar-ransum-\d{4}-\d\d-\d\d\.json$/)
+  const isi = await readFile(await d.path())
+  await buka(page, 'formula')
+  await page.getByRole('button', { name: 'Hapus' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click()
+  await expect(page.getByTestId('formula')).toHaveCount(0)
+  await buka(page, 'data')
+  const file = page.getByLabel('Pilih file cadangan')
+  await file.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+  await expect(page.getByRole('alert')).toContainText('Data Anda tidak berubah')
+  await file.setInputFiles({ name: 'c.json', mimeType: 'application/json', buffer: isi })
+  await page.getByRole('dialog').getByRole('button', { name: 'Ganti semua data' }).click()
+  await expect(page.getByText('Data berhasil dipulihkan.')).toBeVisible()
+  await tab(page, 'Formula')
+  await expect(page.getByTestId('formula')).toContainText('Kandang A')
+})
+
+test('salin WhatsApp dan cetak', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.addInitScript(() => { window.print = () => { (window as unknown as { judul: string }).judul = document.title } })
+  await buka(page)
+  await page.getByRole('button', { name: 'Salin untuk WhatsApp' }).click()
+  await expect(page.getByText('Tersalin.')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('*Ransum Ayam petelur*')
+  await page.getByRole('button', { name: 'Cetak atau PDF' }).click()
+  expect(await page.evaluate(() => (window as unknown as { judul: string }).judul)).toContain('Ayam petelur')
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('#layar')).toBeHidden()
+  await expect(page.locator('.lembar-cetak')).toContainText('PERINGATAN')
+  await expect(page.locator('.lembar-cetak')).toContainText('Jagung giling')
+})
+
+test('ayam kampung memakai acuan KUB dan asal angkanya disebutkan', async ({ page }) => {
+  await buka(page)
+  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  await expect(page.getByText('Rp6.432', { exact: true })).toBeVisible()
+  await expect(page.getByText('Angka target berasal dari acuan ayam KUB')).toBeVisible()
+  await periksaTataLetak(page)
+})
+
+test('strain bisa dipilih atau ditulis sendiri, tersimpan, dan tidak mengubah angka', async ({ page }) => {
+  await buka(page)
+  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  const jenis = page.getByLabel('Jenis ayam kampung')
+  await jenis.selectOption('Joper (Jawa Super)')
+  await expect(page.getByText('Jangan beri pakan fase Bertelur ke ayam pedaging')).toBeVisible()
+  await expect(page.getByText('Belum ada angka khusus untuk Joper (Jawa Super)')).toBeVisible()
+  await expect(page.getByText('Rp6.432', { exact: true })).toBeVisible()
+  await jenis.selectOption({ label: 'Lainnya, tulis sendiri' })
+  await page.getByLabel('Tulis nama jenisnya').pressSequentially('Kedu Hitam')
+  await periksaTataLetak(page)
+  await page.getByLabel('Fase').selectOption('0')
+  await page.reload()
+  await expect(page.getByLabel('Tulis nama jenisnya')).toHaveValue('Kedu Hitam')
+  await simpan(page, 'Kandang C')
+  await tab(page, 'Formula')
+  await expect(page.getByTestId('formula')).toContainText('Ayam kampung (Kedu Hitam), Starter')
+  await tab(page, 'Hitung')
+  await page.getByRole('button', { name: 'Ayam petelur' }).click()
+  await expect(page.getByLabel('Strain ayam petelur')).toHaveValue('')
+})
+
+test('mode gelap tersimpan', async ({ page }) => {
+  await buka(page, 'lainnya')
+  await page.getByRole('button', { name: 'Gelap' }).click()
+  await page.waitForTimeout(300) // beri waktu penulisan ke IndexedDB selesai
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap')
+})
+
+test('tanpa internet: terbuka, menghitung, dan menyimpan', async ({ page, context }) => {
+  await buka(page)
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Itik petelur' }).click()
+  await expect(page.getByText('Rp6.227', { exact: true })).toBeVisible()
+  await simpan(page, 'Itik saat sinyal mati')
+  await page.reload()
+  await tab(page, 'Formula')
+  await expect(page.getByTestId('formula')).toContainText('Itik saat sinyal mati')
+  expect(await page.evaluate(() => document.fonts.check('700 16px Barlow'))).toBe(true)
+})
+
+test('syarat pemasangan: manifest dan ikon tersedia', async ({ page, request }) => {
+  await buka(page)
+  const m = await (await request.get((await page.locator('link[rel=manifest]').getAttribute('href'))!)).json()
+  expect(m).toMatchObject({ lang: 'id', display: 'standalone', short_name: 'Takar Ransum' })
+  for (const i of m.icons) expect((await request.get('/' + i.src)).headers()['content-type']).toBe('image/png')
+})
+
+test('formula lama tetap menyebut fase lamanya dan bisa diperbarui', async ({ page }) => {
+  await buka(page)
+  await page.getByRole('button', { name: 'Salin untuk WhatsApp' }).waitFor()
+  await page.getByLabel('Jumlah ternak (ekor)').fill('700')
+  await page.waitForTimeout(800)
+  // Ubah pekerjaan tersimpan menjadi seperti buatan aplikasi sebelum SNI
+  await page.evaluate(() => new Promise<void>((ya, tidak) => {
+    const r = indexedDB.open('takar-ransum')
+    r.onerror = () => tidak(r.error)
+    r.onsuccess = () => {
+      const x = r.result.transaction('lain', 'readwrite'); const s = x.objectStore('lain'); const g = s.get('meja')
+      g.onsuccess = () => { const m = g.result; delete m.nilai.kerja.acuan; m.nilai.kerja.t = [16.5, 2700, 7, 3.6, 4.25, 0.35, 0.8, 0.38]; s.put(m) }
+      x.oncomplete = () => { r.result.close(); ya() }
+    }
+  }))
+  await page.reload()
+  await expect(page.getByLabel('Jumlah ternak (ekor)')).toHaveValue('700')
+  await expect(page.getByText('Formula ini masih memakai acuan lama: Produksi, 18 minggu ke atas')).toBeVisible()
+  await expect(page.getByLabel('Fase').locator('option:checked')).toHaveText('Produksi, 18 minggu ke atas (acuan lama)')
+  await expect(page.getByText('Rp6.312', { exact: true })).toBeVisible()
+  await periksaTataLetak(page)
+  await page.getByRole('button', { name: 'Pakai target baru' }).click()
+  await expect(page.getByText('masih memakai acuan lama')).toBeHidden()
+  await expect(page.getByLabel('Fase').locator('option:checked')).toHaveText('Produksi, 19–50 minggu')
+  await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
+})
+
+test('ayam petelur punya 6 fase urut umur, prelayer memberi peringatan kalsium', async ({ page }) => {
+  await buka(page)
+  const fase = page.getByLabel('Fase')
+  await expect(fase.locator('option')).toHaveText(['Prestarter, 0–4 minggu', 'Starter, 5–10 minggu', 'Dara, 11–16 minggu', 'Prelayer, 17–18 minggu', 'Produksi, 19–50 minggu', 'Setelah puncak, di atas 50 minggu'])
+  await fase.selectOption({ label: 'Prelayer, 17–18 minggu' })
+  await expect(page.getByText('Rp6.533', { exact: true })).toBeVisible()
+  await expect(page.getByText('Pakan fase prelayer dan bertelur tinggi kalsium').first()).toBeVisible()
+  await fase.selectOption({ label: 'Dara, 11–16 minggu' })
+  await expect(page.getByText('Pakan fase prelayer dan bertelur tinggi kalsium')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ayam kampung' }).click()
+  await fase.selectOption('0')
+  await expect(page.getByLabel('Makan (gram/ekor/hari)')).toHaveValue('12,5')
+})

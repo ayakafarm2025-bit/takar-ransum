@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-800.css';
+
+/* Warna dari versi 1 */
+:root { color-scheme: light; --bg: #fff; --ink: #1d1708; --corn: #fbc81c; --line: #d9d2bf; --soft: #5c533d; --red: #c3210f; --ok: #22692f; --field: #fff; }
+:root[data-tema='gelap'] { color-scheme: dark; --bg: #17130a; --ink: #f8efd6; --corn: #4a3703; --line: #453c26; --soft: #c4b893; --red: #ff8a75; --ok: #8fd08f; --field: #241d0e; }
+
+@theme inline {
+  --color-bg: var(--bg); --color-ink: var(--ink); --color-corn: var(--corn); --color-line: var(--line);
+  --color-soft: var(--soft); --color-red: var(--red); --color-ok: var(--ok); --color-field: var(--field);
+  --font-sans: Barlow, system-ui, sans-serif;
+  --font-judul: 'Barlow Condensed', Impact, sans-serif;
+}
+
+@layer base {
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--font-judul); font-weight: 800; line-height: 1.05; text-wrap: balance; }
+  h1 { font-size: clamp(32px, 6vw, 48px); }
+  h2 { font-size: 28px; }
+  h3 { font-size: 22px; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  summary::before { content: '▸'; margin-right: 8px; }
+  details[open] > summary::before { content: '▾'; }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+}
+@utility lebar { @apply mx-auto w-full max-w-[1160px] px-4; }
+@utility tombol { @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-ink bg-field px-4 py-2 text-center font-bold text-ink disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-bg; }
+@utility utama { @apply bg-ink text-bg; }
+@utility kotak { @apply min-h-11 w-full min-w-0 rounded-md border-[1.5px] border-soft bg-field px-2.5 py-1.5 text-base text-ink; }
+@utility tanda { @apply inline-block rounded border border-current px-1.5 text-[13px] leading-5 font-medium; }
+@utility awas { @apply rounded-md border-2 border-red px-3 py-2 font-medium; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.lembar-cetak { display: none; }
+@page { size: A4; margin: 14mm; }
+@media print {
+  #layar, dialog { display: none !important; }
+  .lembar-cetak { display: block; color: #000; background: #fff; font-size: 11pt; }
+  .lembar-cetak table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; }
+  .lembar-cetak th, .lembar-cetak td { border-bottom: 1px solid #999; padding: 3pt 4pt; text-align: right; }
+  .lembar-cetak th:first-child, .lembar-cetak td:first-child { text-align: left; }
+  .lembar-cetak tr, .lembar-cetak .utuh { break-inside: avoid; }
+  .lembar-cetak .penting { border: 2px solid #000; padding: 6pt; margin: 8pt 0; font-weight: 700; }
+  :root, :root[data-tema='gelap'] { color-scheme: light; --bg: #fff; --ink: #000; }
+}
