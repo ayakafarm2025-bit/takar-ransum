@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
 import { berat, nf, ringkas, rupiah } from '../lib/format'
-import { acuanLama, B0, FASE_AWAL, faseUntuk, MINGGU, MINGGU_AKHIR, namaMinggu, sumberMakan, T, URUTAN, VERSI_ACUAN, type JenisTernak } from '../mesin/data'
+import { acuanLama, B0, FASE_AWAL, faseUntuk, MINGGU, MINGGU_AKHIR, makanAcuan, makanLama, namaMinggu, SUMBER_MAKAN, T, URUTAN, VERSI_ACUAN, type JenisTernak } from '../mesin/data'
 import { adaHargaContoh, judul, PERINGATAN_KALSIUM, teksFormula } from '../mesin/ringkas'
 import { catatanTernak, keteranganStrain, LABEL_STRAIN, STRAIN } from '../mesin/strain'
 import { db, mejaAwal, tambahFormula } from '../simpan/db'
@@ -59,7 +59,7 @@ export function HalHitung() {
     }
   })
   // Nutrisi sama di seluruh fase, jadi memilih minggu hanya mengganti jumlah makan
-  const pilihMinggu = (m: number) => ubah((x) => ({ ...x, minggu: m || undefined, gram: minggu?.find(([y]) => y === m)?.[1] ?? fase[2] }))
+  const pilihMinggu = (m: number) => ubah((x) => ({ ...x, minggu: m || undefined, gram: minggu?.find(([y]) => y === m)?.[1] ?? baru[2] }))
   const keManual = () => ubah((x) => ({ ...x, mode: 'manual', kg: Object.fromEntries(h.on.map((b, i) => [b.id, +((h.pct[i] * h.total) / 100).toFixed(4)])) }))
   const simpanPerubahan = async () => {
     try {
@@ -94,7 +94,7 @@ export function HalHitung() {
           </select>
           {minggu && (
             <select aria-label="Umur per minggu" className={`${PIL} col-span-2 sm:col-span-1`} value={k.minggu ?? 0} onChange={(e) => pilihMinggu(+e.target.value)}>
-              <option value={0}>Semua minggu ({ringkas(fase[2])} gram)</option>
+              <option value={0}>Semua minggu ({ringkas(baru[2])} gram)</option>
               {minggu.map(([m, g]) => <option key={m} value={m}>{namaMinggu(m)} ({g} gram)</option>)}
             </select>
           )}
@@ -177,7 +177,7 @@ export function HalHitung() {
             {gramMinggu !== undefined && k.minggu && (
               <p>{k.minggu === MINGGU_AKHIR ? `Umur ${k.minggu * 7 - 6} hari ke atas.` : `Umur ${k.minggu * 7 - 6}–${k.minggu * 7} hari.`} Yang berubah tiap minggu adalah jumlah makan. Target nutrisi sama selama fase ini.</p>
             )}
-            {minggu && k.gram === (gramMinggu ?? fase[2]) && <p>Jumlah makan: {sumberMakan(k.f, k.minggu)}</p>}
+            {minggu && k.gram === makanAcuan(k) && <p>Jumlah makan: {SUMBER_MAKAN}</p>}
             {!minggu && k.gram === fase[2] && <p>Jumlah makan bawaan adalah acuan umum. <TandaRagu /></p>}
           </div>
         </div>
@@ -194,6 +194,12 @@ export function HalHitung() {
           <div className="panel">
             <p>Formula ini masih memakai acuan lama: {fase[0]}. Acuan sudah diperbarui. Yang paling dekat sekarang: {baru[0]}. Periksa dulu umur ternak Anda, atau pilih fase lain di atas.</p>
             <button className="tombol mt-2" onClick={() => ubah((x) => ({ ...x, t: [...baru[1]], gram: x.minggu ? x.gram : baru[2], acuan: VERSI_ACUAN }))}>Pakai target baru</button>
+          </div>
+        )}
+        {minggu && !lama && makanLama(k) && (
+          <div className="panel">
+            <p>Acuan jumlah makan ayam kampung sudah diperbarui. Isian Anda masih {ringkas(k.gram)} gram, acuan baru {ringkas(makanAcuan(k))} gram per ekor per hari.</p>
+            <button className="tombol mt-2" onClick={() => ubah((x) => ({ ...x, gram: makanAcuan(x) }))}>Pakai jumlah makan baru</button>
           </div>
         )}
         {nolHarga.length > 0 && <p className="awas">Harga belum diisi: {nolHarga.map((b) => b.n).join(', ')}. Biaya belum benar.</p>}

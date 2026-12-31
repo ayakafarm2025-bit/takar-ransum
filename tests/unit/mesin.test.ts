@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, MINGGU, MINGGU_AKHIR, NK, NN, STARTER_KUB1, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak, lengkapi } from '../../src/mesin/data'
+import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, MINGGU, MINGGU_AKHIR, NK, NN, STARTER_KUB1, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak, lengkapi, makanAcuan, makanLama } from '../../src/mesin/data'
 import { calc, cekBatas, check, hitung, kerjaAwal, solve } from '../../src/mesin/hitung'
 import { judul } from '../../src/mesin/ringkas'
 import { tampil1, v1 } from './v1'
@@ -56,7 +56,11 @@ it('minggu ayam kampung berurutan, lengkap, dan rata-ratanya sama dengan jumlah 
   expect(rata(s)).toBe(T.kub.f[0][2])
   expect(Math.round(rata(g))).toBe(T.kub.f[1][2])
   expect(b.at(-1)).toEqual([MINGGU_AKHIR, T.kub.f[2][2]])
+  expect(s.concat(g, b).map(([, y]) => y)).toEqual([5, 13, 20, 27, 32, 36, 52, 58, 77, 84, 92, 93, 97, 98, 99, 102, 106, 109, 110, 110, 120, 120, 120, 120, 120])
   const k = kerjaAwal(bahanAwal(1), 'kub', 1)
+  expect(makanAcuan({ ...k, minggu: 9 })).toBe(77)
+  expect([makanLama({ ...k, gram: 59 }), makanLama({ ...k, minggu: 9, gram: 50 })]).toEqual([true, true])
+  expect([makanLama(k), makanLama({ ...k, gram: 70 }), makanLama({ ...k, minggu: 5, gram: 32 })]).toEqual([false, false, false])
   expect(judul(k)).toBe('Ayam kampung, Grower, 5–20 minggu')
   expect(judul({ ...k, minggu: 9 })).toBe('Ayam kampung, Grower, minggu ke-9')
 })
