@@ -2,38 +2,46 @@
 @import '@fontsource/barlow/latin-400.css';
 @import '@fontsource/barlow/latin-500.css';
 @import '@fontsource/barlow/latin-700.css';
-@import '@fontsource/barlow-condensed/latin-800.css';
 
-/* Warna dari versi 1 */
-:root { color-scheme: light; --bg: #fff; --ink: #1d1708; --corn: #fbc81c; --line: #d9d2bf; --soft: #5c533d; --red: #c3210f; --ok: #22692f; --field: #fff; }
-:root[data-tema='gelap'] { color-scheme: dark; --bg: #17130a; --ink: #f8efd6; --corn: #4a3703; --line: #453c26; --soft: #c4b893; --red: #ff8a75; --ok: #8fd08f; --field: #241d0e; }
+/* Oranye #d8790e diambil dari logo Ayaka Farm. Teks putih di atasnya kurang terbaca, jadi teksnya cokelat tua.
+   kepala: bidang oranye. utama: tombol dan pilihan aktif. aksen: oranye lebih tua untuk teks. red: hanya untuk peringatan. */
+:root {
+  color-scheme: light; --bg: #f7f5f2; --field: #fff; --ink: #211a13; --soft: #635a50; --line: #e5e0d9; --tepi: #8c8378;
+  --kepala: #d8790e; --di-kepala: #1c1006; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --ok: #1f7a45; --red: #b3261e; --red-muda: #fdf0ee; --tanda: #f3eee6; --di-tanda: #6b4a1f;
+}
+:root[data-tema='gelap'] {
+  color-scheme: dark; --bg: #14110e; --field: #1f1a16; --ink: #f1ebe4; --soft: #b8ada0; --line: #3a322a; --tepi: #85796b;
+  --kepala: #4a2905; --di-kepala: #fdeedd; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f2a14d; --ok: #63c790; --red: #ff9d90; --red-muda: #33191a; --tanda: #372c1f; --di-tanda: #ecc793;
+}
 
 @theme inline {
-  --color-bg: var(--bg); --color-ink: var(--ink); --color-corn: var(--corn); --color-line: var(--line);
-  --color-soft: var(--soft); --color-red: var(--red); --color-ok: var(--ok); --color-field: var(--field);
+  --color-bg: var(--bg); --color-field: var(--field); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-tepi: var(--tepi);
+  --color-kepala: var(--kepala); --color-di-kepala: var(--di-kepala); --color-aksen: var(--aksen); --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok);
+  --color-red: var(--red); --color-red-muda: var(--red-muda); --color-tanda: var(--tanda); --color-di-tanda: var(--di-tanda);
   --font-sans: Barlow, system-ui, sans-serif;
-  --font-judul: 'Barlow Condensed', Impact, sans-serif;
 }
 
 @layer base {
   body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
-  h1, h2, h3 { font-family: var(--font-judul); font-weight: 800; line-height: 1.05; text-wrap: balance; }
-  h1 { font-size: clamp(32px, 6vw, 48px); }
-  h2 { font-size: 28px; }
-  h3 { font-size: 22px; }
-  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  h1, h2, h3 { font-weight: 700; line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 17px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-  summary::before { content: '▸'; margin-right: 8px; }
-  details[open] > summary::before { content: '▾'; }
+  summary::before { content: ''; flex: none; width: 7px; height: 7px; margin: 0 12px 0 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+  details[open] > summary::before { transform: rotate(45deg); }
   dialog { margin: auto; }
   dialog::backdrop { background: rgb(0 0 0 / 0.55); }
 }
-@utility lebar { @apply mx-auto w-full max-w-[1160px] px-4; }
-@utility tombol { @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-ink bg-field px-4 py-2 text-center font-bold text-ink disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-bg; }
-@utility utama { @apply bg-ink text-bg; }
-@utility kotak { @apply min-h-11 w-full min-w-0 rounded-md border-[1.5px] border-soft bg-field px-2.5 py-1.5 text-base text-ink; }
-@utility tanda { @apply inline-block rounded border border-current px-1.5 text-[13px] leading-5 font-medium; }
-@utility awas { @apply rounded-md border-2 border-red px-3 py-2 font-medium; }
+@utility lebar { @apply mx-auto w-full max-w-[1160px] px-4 md:px-8; }
+@utility panel { @apply min-w-0 rounded-xl border border-line bg-field p-4 md:p-6; }
+@utility tombol { @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-tepi bg-field px-4 py-2 text-center font-medium text-ink disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-utama aria-pressed:bg-utama aria-pressed:font-bold aria-pressed:text-di-utama; }
+@utility utama { @apply border-utama bg-utama font-bold text-di-utama; }
+@utility kotak { @apply mt-1 min-h-12 w-full min-w-0 rounded-lg border border-tepi bg-field px-3 py-1.5 text-base font-normal text-ink; }
+@utility tanda { @apply inline-block rounded bg-tanda px-1.5 text-[13px] leading-5 font-medium text-di-tanda; }
+@utility awas { @apply rounded-lg border border-red bg-red-muda px-3 py-2 font-medium text-ink; }
+@utility tautan { @apply inline-flex min-h-11 items-center font-bold text-aksen underline underline-offset-4; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -47,5 +55,5 @@
   .lembar-cetak th:first-child, .lembar-cetak td:first-child { text-align: left; }
   .lembar-cetak tr, .lembar-cetak .utuh { break-inside: avoid; }
   .lembar-cetak .penting { border: 2px solid #000; padding: 6pt; margin: 8pt 0; font-weight: 700; }
-  :root, :root[data-tema='gelap'] { color-scheme: light; --bg: #fff; --ink: #000; }
+  :root, :root[data-tema='gelap'] { color-scheme: light; --bg: #fff; --field: #fff; --ink: #000; }
 }

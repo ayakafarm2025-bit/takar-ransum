@@ -18,7 +18,7 @@ export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false
     <div className={`min-w-0 ${className}`}>
       {tampilLabel && <label htmlFor={id} className="block text-sm font-medium">{label}</label>}
       <input
-        id={id} className={`kotak ${tampilLabel ? '' : 'text-right'} ${salah ? 'border-red' : ''}`} type="text" inputMode="decimal" autoComplete="off"
+        id={id} className={`kotak ${tampilLabel ? '' : 'mt-0 text-right'} ${salah ? 'border-red' : ''}`} type="text" inputMode="decimal" autoComplete="off"
         aria-label={tampilLabel ? undefined : label} aria-invalid={salah} aria-describedby={salah ? id + 's' : undefined}
         value={ketik ?? tulisAngka(nilai, ribuan)}
         onFocus={(e) => { setKetik(tulisAngka(nilai, ribuan)); e.target.select() }}
@@ -43,8 +43,8 @@ export function Dialog({ judul, onTutup, children }: { judul: string; onTutup: (
   }, [])
   return (
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onTutup() }}
-      className="w-[min(92vw,460px)] rounded-lg border-2 border-ink bg-bg p-4 text-ink">
-      <h2 id={id} className="mb-2 text-2xl">{judul}</h2>
+      className="w-[min(92vw,460px)] rounded-xl border border-line bg-field p-5 text-ink">
+      <h2 id={id} className="mb-3">{judul}</h2>
       {children}
     </dialog>
   )
@@ -79,13 +79,17 @@ export function Nama({ judul, awal, onSimpan, onTutup }: { judul: string; awal: 
   )
 }
 
-export const TandaContoh = () => <span className="tanda text-red">harga contoh</span>
-export const TandaRagu = () => <span className="tanda text-red">belum terverifikasi</span>
+export const TandaContoh = () => <span className="tanda">harga contoh</span>
+export const TandaRagu = () => <span className="tanda">belum terverifikasi</span>
 export const Judul = ({ children, kembali }: { children: ReactNode; kembali?: () => void }) => (
-  <header className="bg-corn py-4">
-    <div className="lebar flex flex-wrap items-center gap-3">
-      {kembali && <button className="tombol" onClick={kembali}>Kembali</button>}
-      <h1 className="text-[34px]">{children}</h1>
+  <header className="bg-kepala text-di-kepala">
+    <div className="lebar flex min-h-16 items-center gap-2 py-2 md:min-h-[73px]">
+      {kembali && (
+        <button className="-ml-3 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg" aria-label="Kembali" onClick={kembali}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+      )}
+      <h1>{children}</h1>
     </div>
   </header>
 )

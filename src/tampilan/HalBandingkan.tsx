@@ -26,7 +26,7 @@ export function HalBandingkan() {
   return (
     <>
       <Judul kembali={() => buka('formula')}>Bandingkan</Judul>
-      <div className="lebar py-5 md:max-w-[820px]">
+      <div className="lebar py-4 md:py-6"><div className="panel max-w-[860px]">
         {pilihan.length < 2 && <p className="mb-3">Simpan minimal satu formula dulu untuk dibandingkan dengan campuran yang sedang dibuka.</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           {([['Formula A', dua[0], setA], ['Formula B', dua[1], setB]] as const).map(([l, p, set]) => (
@@ -43,7 +43,7 @@ export function HalBandingkan() {
         </div>
         {(dua[0].kerja.a !== dua[1].kerja.a || dua[0].kerja.f !== dua[1].kerja.f) && <p className="awas mb-3">Ternak atau fasenya berbeda, jadi kedua formula tidak bisa saling menggantikan.</p>}
         {!gagal && dua[0].kunci !== dua[1].kunci && (
-          <p className="mb-2 font-bold" data-testid="selisih">{Math.abs(selisih) < 0.5 ? 'Biaya kedua formula sama.' : `Formula ${selisih > 0 ? 'B' : 'A'} lebih murah ${rupiah(Math.abs(selisih))} per kg${dua[selisih > 0 ? 1 : 0].hasil.memenuhi ? '' : ', tetapi belum memenuhi target'}.`}</p>
+          <p className="mb-2 text-lg font-bold text-ok" data-testid="selisih">{Math.abs(selisih) < 0.5 ? 'Biaya kedua formula sama.' : `Formula ${selisih > 0 ? 'B' : 'A'} lebih murah ${rupiah(Math.abs(selisih))} per kg${dua[selisih > 0 ? 1 : 0].hasil.memenuhi ? '' : ', tetapi belum memenuhi target'}.`}</p>
         )}
         <table className="w-full table-fixed tabular-nums">
           <thead><tr><th className={kepala}><span className="sr-only">Hal</span></th><th className={sel}>Formula A</th><th className={sel}>Formula B</th></tr></thead>
@@ -63,7 +63,7 @@ export function HalBandingkan() {
           </tbody>
         </table>
         {dua.some((p) => p.hasil.tinggiKalsium) && <p className="awas mt-4">{PERINGATAN_KALSIUM}</p>}
-      </div>
+      </div></div>
     </>
   )
 }

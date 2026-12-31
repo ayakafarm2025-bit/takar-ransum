@@ -21,27 +21,32 @@ export function HalFormula() {
   return (
     <>
       <Judul>Formula tersimpan</Judul>
-      <div className="lebar py-5">
+      <div className="lebar py-4 md:py-6">
         {daftar?.length === 0 && (
-          <><p>Belum ada formula. Buat campuran di halaman Hitung, lalu tekan Simpan formula.</p><button className="tombol utama mt-3" onClick={() => buka('hitung')}>Ke halaman Hitung</button></>
+          <div className="panel"><p>Belum ada formula. Buat campuran di halaman Hitung, lalu tekan Simpan formula.</p><button className="tombol utama mt-3" onClick={() => buka('hitung')}>Ke halaman Hitung</button></div>
         )}
         {!!daftar?.length && <button className="tombol" onClick={() => buka('bandingkan')}>Bandingkan dua formula</button>}
-        <ul className="mt-3 gap-x-14 md:grid md:grid-cols-2 md:items-start">
+        <ul className="mt-4 grid gap-4 empty:hidden lg:grid-cols-2 lg:items-start">
           {daftar?.map(({ f, h }) => (
-            <li key={f.id} data-testid="formula" className="border-b border-line py-4">
-              <h2 className="text-2xl [overflow-wrap:anywhere]">{f.nama}</h2>
+            <li key={f.id} data-testid="formula" className="panel">
+              <h2 className="[overflow-wrap:anywhere]">{f.nama}</h2>
               <p>{judul(f.isi)}</p>
               <p className="text-sm text-soft">Diubah {tanggal(f.diubah)}{h.galat ? '' : ` · ${rupiah(h.rp)}/kg`} {!h.galat && adaHargaContoh(h) && <TandaContoh />}</p>
               {!h.memenuhi && <p className="mt-1 font-medium text-red">{h.pesan}</p>}
               {h.tinggiKalsium && <p className="mt-1 text-sm">{PERINGATAN_KALSIUM}</p>}
               <div className="mt-2 flex flex-wrap gap-2">
                 <button className="tombol utama" onClick={() => (meja.kotor ? setAksi({ jenis: 'buka', f }) : bukaFormula(f))}>Buka dan ubah</button>
+                <button className="tombol" disabled={!!h.galat} onClick={() => bagikanTeks(teksFormula(f.isi, h, f.nama))}>Salin untuk WhatsApp</button>
+              </div>
+              <details className="mt-1">
+                <summary className="text-sm font-medium text-soft">Tindakan lain</summary>
+                <div className="flex flex-wrap gap-2 pt-1">
                 <button className="tombol" onClick={() => setAksi({ jenis: 'nama', f })}>Ganti nama</button>
                 <button className="tombol" onClick={() => coba(gandakanFormula(f), 'Formula digandakan.')}>Gandakan</button>
-                <button className="tombol" disabled={!!h.galat} onClick={() => bagikanTeks(teksFormula(f.isi, h, f.nama))}>Salin untuk WhatsApp</button>
                 <button className="tombol" disabled={!!h.galat} onClick={() => cetak(<LembarFormula kerja={f.isi} hasil={h} nama={f.nama} />, f.nama)}>Cetak atau PDF</button>
-                <button className="tombol" onClick={() => setAksi({ jenis: 'hapus', f })}>Hapus</button>
-              </div>
+                <button className="tombol border-red text-red" onClick={() => setAksi({ jenis: 'hapus', f })}>Hapus</button>
+                </div>
+              </details>
             </li>
           ))}
         </ul>

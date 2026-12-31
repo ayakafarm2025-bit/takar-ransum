@@ -33,7 +33,7 @@ function Baris({ b, onHapus }: { b: Bahan; onHapus: () => void }) {
     <li className="border-b border-line py-2">
       <div className="grid grid-cols-[minmax(0,1fr)_116px] items-center gap-2">
         <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
-          <input type="checkbox" className="size-6 shrink-0 accent-red" checked={b.on} onChange={(e) => ubahBahan(b.id, { on: e.target.checked })} />
+          <input type="checkbox" className="size-6 shrink-0 accent-utama" checked={b.on} onChange={(e) => ubahBahan(b.id, { on: e.target.checked })} />
           <span className="min-w-0 [overflow-wrap:anywhere]">{b.n}</span>
         </label>
         <Angka tampilLabel={false} label={`Harga ${b.n} per kg`} ribuan nilai={b.rp} onUbah={(rp) => ubahHarga(b, rp)} />
@@ -41,7 +41,7 @@ function Baris({ b, onHapus }: { b: Bahan; onHapus: () => void }) {
       {b.contoh && (
         <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
           <TandaContoh />
-          <button className="min-h-11 px-2 font-medium underline" aria-label={`Harga ${b.n} sudah sesuai`} onClick={() => ubahHarga(b, b.rp)}>Harga ini sesuai</button>
+          <button className="min-h-11 px-2 font-medium text-aksen underline underline-offset-4" aria-label={`Harga ${b.n} sudah sesuai`} onClick={() => ubahHarga(b, b.rp)}>Harga ini sesuai</button>
         </div>
       )}
       {b.on && b.max === 0 && <p className="text-sm font-medium text-red">Tidak dipakai: batas bahan ini 0% pada fase yang dipilih.</p>}
@@ -86,20 +86,22 @@ export function HalBahan() {
   return (
     <>
       <Judul>Bahan dan harga</Judul>
-      <div className="lebar py-5">
+      <div className="lebar py-4 md:py-6">
+        <div className="panel">
         <p>Centang bahan yang tersedia, lalu isi harga per kg di tempat Anda. Batas pemakaian berlaku untuk <b>{T[k.a].n}, {faseUntuk(k)[0]}</b>.</p>
         <p className="mt-2 text-sm text-soft">Angka bertanda <TandaContoh /> bukan harga di tempat Anda. Mutu bahan sangat berbeda antar pemasok, jadi ganti angka nutrisinya dengan hasil lab bila ada.</p>
         {(kolom === 3 || kolom === 4) && <p className="awas mt-3">Batas bahan untuk itik muda adalah nilai umum yang belum terverifikasi.</p>}
-        <ul className="mt-3 gap-x-14 md:grid md:grid-cols-2 md:items-start">
+        </div>
+        <ul className="panel mt-4 gap-x-12 py-2 md:py-3 lg:grid lg:grid-cols-2 lg:items-start">
           {k.b.map((b) => <Baris key={b.id} b={b} onHapus={() => setYakin(b)} />)}
         </ul>
-        <form className="mt-5 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); tambah() }}>
+        <form className="panel mt-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); tambah() }}>
           <label className="flex-1 basis-48 text-sm font-medium">Nama bahan baru
             <input className="kotak" value={nama} maxLength={40} onChange={(e) => setNama(e.target.value)} />
           </label>
           <button className="tombol" disabled={!nama.trim()}>Tambah bahan</button>
         </form>
-        <button className="tombol mt-6" onClick={() => setYakin('semua')}>Kembalikan semua bahan</button>
+        <button className="tombol mt-4" onClick={() => setYakin('semua')}>Kembalikan semua bahan</button>
       </div>
       {yakin === 'semua' && (
         <Yakin judul="Kembalikan semua bahan?" ya="Kembalikan" onTutup={() => setYakin(null)}

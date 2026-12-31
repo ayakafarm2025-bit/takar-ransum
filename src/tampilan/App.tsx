@@ -53,7 +53,7 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
     const pasang = () => {
       const t = temaNyata(tema, mq.matches)
       document.documentElement.dataset.tema = t
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'gelap' ? '#4a3703' : '#fbc81c')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'gelap' ? '#4a2905' : '#d8790e')
     }
     pasang()
     mq.addEventListener('change', pasang)
@@ -96,27 +96,32 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
   const Isi = ISI[hal]
   return (
     <Konteks value={a}>
-      <div id="layar" className="pb-24">
+      <div id="layar" className="pb-24 md:pb-10 md:pl-56">
         {gagal && <p role="alert" className="lebar my-2 font-bold text-red">Data tidak bisa disimpan di HP ini. Periksa sisa memori HP dan jangan memakai mode penyamaran.</p>}
         <main><Isi /></main>
-        <div role="status" className="pointer-events-none fixed inset-x-0 bottom-20 z-20 px-4 text-center">
-          {pesan && <span className="inline-block rounded-md bg-ink px-4 py-2 font-medium text-bg">{pesan}</span>}
+        <div role="status" className="pointer-events-none fixed inset-x-0 bottom-20 z-20 px-4 text-center md:bottom-6 md:left-56">
+          {pesan && <span className="inline-block rounded-lg bg-ink px-4 py-2 font-medium text-bg">{pesan}</span>}
         </div>
         {adaBaru && (
-          <div role="alert" className="fixed inset-x-2 bottom-20 z-10 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-md border-2 border-ink bg-bg p-3">
+          <div role="alert" className="fixed inset-x-2 bottom-20 z-10 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-xl border border-tepi bg-field p-3 shadow-lg md:bottom-6">
             <span className="flex-1 basis-40">Versi baru aplikasi sudah siap.</span>
             <button className="tombol" onClick={() => setAdaBaru(false)}>Nanti</button>
             <button className="tombol utama" onClick={() => void updateServiceWorker(true)}>Perbarui</button>
           </div>
         )}
-        <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-ink bg-bg pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto grid max-w-[640px] grid-cols-5">
+        <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-field pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r">
+          <div className="hidden min-h-[73px] items-center bg-kepala px-6 text-lg font-bold text-di-kepala md:flex">
+            Takar Ransum
+          </div>
+          <div className="mx-auto grid max-w-[640px] grid-cols-5 md:grid-cols-1 md:gap-1 md:p-3">
             {TAB.map(([h, n, d, anak]) => {
               const aktif = h === hal || anak.includes(hal)
               return (
                 <a key={h} href={'#/' + h} aria-current={aktif ? 'page' : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center text-[13px] font-medium ${aktif ? 'bg-corn' : ''}`}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>
+                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[13px] md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-base ${aktif ? 'font-bold text-ink md:bg-bg' : 'font-medium text-soft'}`}>
+                  <span className={`grid h-7 w-14 place-items-center rounded-full md:w-6 ${aktif ? 'bg-utama text-di-utama md:bg-transparent md:text-aksen' : ''}`}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>
+                  </span>
                   {n}
                 </a>
               )

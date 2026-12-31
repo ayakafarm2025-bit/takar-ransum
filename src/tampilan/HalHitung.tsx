@@ -53,14 +53,20 @@ export function HalHitung() {
 
   return (
     <>
-      <section className="bg-corn py-6">
-        <div className="lebar grid gap-5 md:grid-cols-2 md:items-center md:gap-12">
+      <header className="bg-kepala text-di-kepala">
+        <div className="lebar flex min-h-[72px] items-center py-3">
           <div className="min-w-0">
             <h1>Takar Ransum Unggas</h1>
-            <p className="mt-2">Campuran termurah menurut kebutuhan nutrisi ternak Anda.</p>
-            {formula && (
-              <p className="mt-2 [overflow-wrap:anywhere]">Formula terbuka: <b>{formula.nama}</b>{meja.kotor ? ' (ada perubahan belum disimpan)' : ''}</p>
-            )}
+            <p className="text-sm [overflow-wrap:anywhere]">
+              {formula ? <>Formula terbuka: <b>{formula.nama}</b>{meja.kotor ? ' (ada perubahan belum disimpan)' : ''}</> : 'Campuran termurah menurut kebutuhan nutrisi ternak Anda.'}
+            </p>
+          </div>
+        </div>
+      </header>
+      <section className="pt-4 md:pt-6">
+        <div className="lebar grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+          <div className="panel">
+            <h2>Data ternak</h2>
             <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Jenis unggas">
               {(Object.keys(T) as JenisTernak[]).map((a) => (
                 <button key={a} className="tombol" aria-pressed={a === k.a} onClick={() => pilihFase(a, FASE_AWAL[a])}>{T[a].n}</button>
@@ -95,33 +101,34 @@ export function HalHitung() {
             </div>
             {k.gram === fase[2] && <p className="mt-1 text-sm">Jumlah makan bawaan adalah acuan umum. <TandaRagu /></p>}
           </div>
-          <div className="min-w-0">
-            {h.tinggiKalsium && <p className="awas mb-3 bg-bg">{PERINGATAN_KALSIUM}</p>}
-            {!h.galat && <Karung hasil={h} />}
-            <p role="status" data-testid="status" className={`mt-3 font-bold ${h.memenuhi ? '' : 'awas bg-bg'}`}>
-              {h.pesan}{h.memenuhi && h.nutrisi.some((n) => n.belumVerifikasi) ? ' Sebagian target adalah acuan umum dan belum terverifikasi.' : ''}
-            </p>
+          <div className="panel overflow-hidden">
+            <h2>Hasil hitungan</h2>
             {!h.galat && (
-              <dl className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-2 border-t-2 border-ink pt-2">
-                {[[rupiah(h.rp), 'per kg pakan'], [nf(h.perHari, 1) + ' kg', 'kebutuhan per hari'], [rupiah(h.perHari * h.rp), 'biaya per hari']].map(([n, l]) => (
-                  <div key={l} className="flex flex-col-reverse"><dt className="text-sm">{l}</dt><dd className="font-judul text-[clamp(23px,6vw,34px)] leading-tight font-extrabold">{n}</dd></div>
+              <dl className="-mx-4 mt-3 grid grid-cols-2 gap-x-4 gap-y-3 bg-kepala px-4 py-4 text-di-kepala md:-mx-6 md:px-6">
+                {[[rupiah(h.rp), 'per kg pakan'], [nf(h.perHari, 1) + ' kg', 'kebutuhan per hari'], [rupiah(h.perHari * h.rp), 'biaya per hari']].map(([n, l], i) => (
+                  <div key={l} className={`flex flex-col-reverse justify-end ${i ? '' : 'col-span-2'}`}><dt className="text-sm">{l}</dt><dd className={`leading-tight font-bold tabular-nums ${i ? 'text-[22px]' : 'text-[40px]'}`}>{n}</dd></div>
                 ))}
               </dl>
             )}
-            {contoh && <p className="mt-2 text-sm">Biaya ini masih memakai <b>harga contoh</b>. <a className="inline-flex min-h-11 items-center font-bold underline" href="#/bahan">Isi harga Anda</a></p>}
+            <p role="status" data-testid="status" className={`mt-4 font-medium ${h.memenuhi ? 'text-ok' : 'awas'}`}>
+              {h.pesan}{h.memenuhi && h.nutrisi.some((n) => n.belumVerifikasi) ? ' Sebagian target adalah acuan umum dan belum terverifikasi.' : ''}
+            </p>
+            {h.tinggiKalsium && <p className="awas mt-3">{PERINGATAN_KALSIUM}</p>}
+            {contoh && <p className="mt-2 text-sm">Biaya ini masih memakai <b>harga contoh</b>. <a className="tautan" href="#/bahan">Isi harga Anda</a></p>}
+            {!h.galat && <div className="mt-4 border-t border-line pt-4"><Karung hasil={h} /></div>}
           </div>
         </div>
       </section>
 
-      <div className="lebar mt-4 grid gap-3">
+      <div className="lebar mt-4 grid gap-3 empty:hidden">
         {beda.length > 0 && (
-          <div className="rounded-md border-2 border-ink p-3">
+          <div className="panel">
             <p>Harga {beda.map((b) => b.n).join(', ')} di sini berbeda dari harga terakhir yang Anda catat.</p>
             <button className="tombol mt-2" onClick={() => ubah((x) => ({ ...x, b: x.b.map((b) => (hargaBaru[b.id] !== undefined ? { ...b, rp: hargaBaru[b.id], contoh: false } : b)) }))}>Pakai harga terbaru</button>
           </div>
         )}
         {lama && (
-          <div className="rounded-md border-2 border-ink p-3">
+          <div className="panel">
             <p>Formula ini masih memakai acuan lama: {fase[0]}. Acuan sudah diperbarui. Yang paling dekat sekarang: {baru[0]}. Periksa dulu umur ternak Anda, atau pilih fase lain di atas.</p>
             <button className="tombol mt-2" onClick={() => ubah((x) => ({ ...x, t: [...baru[1]], gram: baru[2], acuan: VERSI_ACUAN }))}>Pakai target baru</button>
           </div>
@@ -129,8 +136,8 @@ export function HalHitung() {
         {nolHarga.length > 0 && <p className="awas">Harga belum diisi: {nolHarga.map((b) => b.n).join(', ')}. Biaya belum benar.</p>}
       </div>
 
-      <section className="lebar grid gap-9 py-6 md:grid-cols-2 md:gap-14">
-        <div className="min-w-0">
+      <section className="lebar grid gap-4 py-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="panel">
           <h2>Takaran campuran</h2>
           <div className="my-2.5 grid grid-cols-2 gap-2" role="group" aria-label="Cara menghitung">
             <button className="tombol px-2" aria-pressed={!manual} onClick={() => manual && ubah((x) => ({ ...x, mode: 'auto' }))}>Otomatis termurah</button>
@@ -143,7 +150,7 @@ export function HalHitung() {
               <tbody>
                 {h.on.map((b, i) => (manual || h.pct[i] > 0.0004) && (
                   <tr key={b.id}>
-                    <td className="[overflow-wrap:anywhere]">{b.n}{b.contoh && <><br /><TandaContoh /></>}</td>
+                    <td className="[overflow-wrap:anywhere]"><i className="mr-2 inline-block size-2.5 rounded-sm border border-black/15" style={{ background: b.c }} />{b.n}{b.contoh && <><br /><TandaContoh /></>}</td>
                     <td>{nf(h.pct[i], 2)}</td>
                     <td className={manual ? 'w-24' : 'whitespace-nowrap'}>
                       {manual ? <Angka tampilLabel={false} label={`Kg ${b.n}`} ribuan nilai={k.kg[b.id] || 0} onUbah={(x) => ubah((y) => ({ ...y, kg: { ...y.kg, [b.id]: x } }))} /> : berat((h.pct[i] * h.total) / 100)}
@@ -163,7 +170,7 @@ export function HalHitung() {
             {(formula || meja.kotor) && <button className="tombol" onClick={() => setDialog('baru')}>Mulai formula baru</button>}
           </div>
         </div>
-        <div className="min-w-0">
+        <div className="panel">
           <h2>Nutrisi dibanding target</h2>
           <p className="text-sm text-soft">Garis tegak adalah batas minimum. Untuk serat, garis adalah batas maksimum.</p>
           {!h.galat && <Nutrisi hasil={h} />}
@@ -176,7 +183,7 @@ export function HalHitung() {
             <button className="tombol mt-3" onClick={() => ubah((x) => ({ ...x, t: [...fase[1]] }))}>Kembalikan target</button>
           </details>
           <p className="mt-3 text-sm text-soft">Sumber target: {fase[4]}{lama ? ' (acuan lama)' : ''}{k.t.some((v, i) => v !== fase[1][i]) ? ` Diubah sendiri: ${LABEL_TARGET.filter((_, i) => k.t[i] !== fase[1][i]).map((l, _, s) => (s.length ? l.replace(/ \(.*/, '').toLowerCase() : '')).join(', ')} (semula ${k.t.flatMap((v, i) => (v !== fase[1][i] ? [ringkas(fase[1][i])] : [])).join('; ')}).` : ''}</p>
-          <a href="#/panduan" className="inline-flex min-h-11 items-center font-bold underline">Cara mencampur dan keamanan bahan</a>
+          <a href="#/panduan" className="tautan">Cara mencampur dan keamanan bahan</a>
         </div>
       </section>
       {dialog === 'simpan' && <Nama judul="Simpan formula" awal={formula ? `${formula.nama} 2` : judul(k)} onSimpan={(n) => void simpanBaru(n)} onTutup={() => setDialog(null)} />}

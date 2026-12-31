@@ -22,15 +22,16 @@ export function HalBelanja() {
   return (
     <>
       <Judul>Daftar belanja</Judul>
-      <div className="lebar py-5 md:max-w-[720px]">
+      <div className="lebar grid gap-4 py-4 md:py-6 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="panel">
         <label className="block text-sm font-medium">Formula
           <select className="kotak" value={p.kunci} onChange={(e) => setKunci(e.target.value)}>
             {pilihan.map((x) => <option key={x.kunci} value={x.kunci}>{x.nama}</option>)}
           </select>
         </label>
         <div className="my-3 grid grid-cols-2 gap-2" role="group" aria-label="Dihitung menurut">
-          <button className="tombol" aria-pressed={cara === 'hari'} onClick={() => setCara('hari')}>Untuk berapa hari</button>
-          <button className="tombol" aria-pressed={cara === 'kg'} onClick={() => setCara('kg')}>Untuk berapa kg</button>
+          <button className="tombol px-2" aria-pressed={cara === 'hari'} onClick={() => setCara('hari')}>Untuk berapa hari</button>
+          <button className="tombol px-2" aria-pressed={cara === 'kg'} onClick={() => setCara('kg')}>Untuk berapa kg</button>
         </div>
         {cara === 'hari'
           ? <><Angka label="Jumlah hari" ribuan nilai={hari} onUbah={setHari} /><p className="mt-1 text-sm text-soft">{nf(p.kerja.ekor)} ekor × {nf(p.kerja.gram)} gram × {nf(hari)} hari = {nf(total, 1)} kg pakan</p></>
@@ -39,22 +40,24 @@ export function HalBelanja() {
         {!p.hasil.memenuhi && <p className="awas mt-3">{p.hasil.pesan}</p>}
         {p.hasil.tinggiKalsium && <p className="awas mt-3">{PERINGATAN_KALSIUM}</p>}
         {!p.hasil.galat && !baris.length && <p className="mt-4">Isi jumlah lebih dari nol.</p>}
+        </div>
         {baris.length > 0 && (
-          <>
-            <ul className="mt-4 tabular-nums" data-testid="belanja">
+          <div className="panel">
+            <h2>Yang perlu dibeli</h2>
+            <ul className="mt-2 tabular-nums" data-testid="belanja">
               {baris.map((b) => (
                 <li key={b.id} className="flex justify-between gap-3 border-b border-line py-2">
                   <span className="min-w-0 [overflow-wrap:anywhere]">{b.n}<br /><b className="text-lg">{berat(b.kg)}</b></span>
                   <span className="shrink-0 text-right">{rupiah(b.rp)}{b.contoh && <><br /><TandaContoh /></>}</span>
                 </li>
               ))}
-              <li className="flex justify-between gap-3 border-b-2 border-ink py-3 text-lg font-bold"><span>Total {nf(total, 1)} kg</span><span>{rupiah(baris.reduce((a, b) => a + b.rp, 0))}</span></li>
+              <li className="flex justify-between gap-3 py-3 text-lg font-bold"><span>Total {nf(total, 1)} kg</span><span>{rupiah(baris.reduce((a, b) => a + b.rp, 0))}</span></li>
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               <button className="tombol utama" onClick={() => bagikanTeks(teksBelanja(nama, total, baris))}>Salin untuk WhatsApp</button>
               <button className="tombol" onClick={() => cetak(<LembarBelanja nama={nama} kg={total} baris={baris} tinggiKalsium={p.hasil.tinggiKalsium} />, 'Daftar belanja pakan')}>Cetak atau PDF</button>
             </div>
-          </>
+          </div>
         )}
       </div>
     </>

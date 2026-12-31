@@ -3,14 +3,14 @@ import { PERINGATAN_KALSIUM } from '../mesin/ringkas'
 import { Judul } from './Dasar'
 import { useAplikasi } from './konteks'
 
-const tautan = 'inline-flex min-h-11 items-center font-bold underline'
+const tautan = 'tautan'
 export function HalPanduan() {
   const { buka, hasil: h } = useAplikasi()
   const kecil = h.on.filter((b, i) => h.pct[i] > 0.0004 && h.pct[i] < 2 && b.id !== 'minyak').map((b) => b.n)
   return (
     <>
       <Judul kembali={() => buka('lainnya')}>Panduan</Judul>
-      <div className="lebar grid gap-8 py-5 [&_li]:mb-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 md:max-w-[760px]">
+      <div className="lebar grid gap-4 py-4 md:py-6 [&>section]:panel [&_li]:mb-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6 [&>*]:max-w-[760px]">
         <p className="awas">{PERINGATAN_KALSIUM}</p>
         <section>
           <h2 className="mb-2">Cara mencampur</h2>
