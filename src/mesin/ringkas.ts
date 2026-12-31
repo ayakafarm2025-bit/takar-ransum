@@ -1,10 +1,28 @@
 import { berat, nf, rupiah } from '../lib/format'
 import { namaFase, NK, NN, T } from './data'
-import { calc, type Hasil, type Kerja } from './hitung'
+import { calc, type Hasil, type Kerja, type NilaiNutrisi } from './hitung'
 import { catatanTernak } from './strain'
 
 export const PERINGATAN_KALSIUM = 'Pakan fase prelayer dan bertelur tinggi kalsium. Jangan diberikan ke ternak muda atau pedaging.'
 export const desimal = (k: (typeof NK)[number]) => (k === 'em' ? 0 : k === 'pk' || k === 'sk' ? 1 : 2)
+/** Selisih dari batas yang dilanggar beserta satuannya, misalnya "1,5%". Kosong bila cukup atau batasnya tidak diatur. */
+export function teksSelisih(n: NilaiNutrisi): string {
+  const batas = n.ket === 'kurang' ? n.lo : n.ket === 'berlebih' ? n.hi : 0
+  if (!batas) return ''
+  const d = desimal(n.k)
+  const x = Math.abs(n.nilai - batas)
+  return nf(x, +x.toFixed(d) === 0 ? d + 1 : d) + (n.k === 'em' ? ' ' : '') + NN[n.k][1]
+}
+/**
+ * Letak nilai pada garis 0–100: batas minimum selalu di 30 dan maksimum di 70, jadi daerah aman semua nutrisi sejajar.
+ * Nilai yang cukup tidak pernah keluar dari daerah aman, dan yang tidak cukup selalu tampak di luarnya.
+ */
+export function letakNilai({ lo, hi, nilai, ok, ket }: NilaiNutrisi): number {
+  if (!ok && !(ket === 'kurang' ? lo : hi)) return 50
+  const x = lo && hi ? (hi > lo ? 30 + ((nilai - lo) / (hi - lo)) * 40 : 50) : lo ? 30 + (nilai / lo - 1) * 100 : hi ? 70 + (nilai / hi - 1) * 100 : 50
+  if (ok) return Math.min(hi ? 70 : 97, Math.max(lo ? 30 : 3, x))
+  return ket === 'kurang' ? Math.max(3, Math.min(24, x)) : Math.min(97, Math.max(76, x))
+}
 export const judul = (k: Kerja) => `${T[k.a].n}${k.strain?.trim() ? ` (${k.strain.trim()})` : ''}, ${namaFase(k)}`
 export const adaHargaContoh = (h: Hasil) => h.on.some((b, i) => b.contoh && h.pct[i] > 0.0004)
 

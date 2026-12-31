@@ -255,18 +255,19 @@ export function HalHitung() {
         </div>
         <div className="panel scroll-mt-4" id="nutrisi">
           <h2>Nutrisi dibanding target</h2>
-          <p className="text-sm text-soft">Garis tegak adalah batas minimum. Untuk serat, garis adalah batas maksimum.</p>
-          {!h.galat && <Nutrisi hasil={h} />}
-          <details className="mt-3">
-            <summary className="font-bold">Ubah target nutrisi</summary>
-            <div className="grid grid-cols-2 items-end gap-2.5">
-              {k.t.map((v, i) => <Angka key={i} label={LABEL_TARGET[i]} ribuan={i === 1} nilai={v} onUbah={(y) => ubah((x) => ({ ...x, t: x.t.map((z, j) => (j === i ? y : z)) }))} />)}
-            </div>
-            {k.t[3] > k.t[4] && <p className="awas mt-2">Kalsium minimum lebih besar dari maksimum.</p>}
-            <button className="tombol mt-3" onClick={() => ubah((x) => ({ ...x, t: [...fase[1]] }))}>Kembalikan target</button>
-          </details>
-          <p className="mt-3 text-sm text-soft">Sumber target: {fase[4]}{lama ? ' (acuan lama)' : ''}{k.t.some((v, i) => v !== fase[1][i]) ? ` Diubah sendiri: ${LABEL_TARGET.filter((_, i) => k.t[i] !== fase[1][i]).map((l, _, s) => (s.length ? l.replace(/ \(.*/, '').toLowerCase() : '')).join(', ')} (semula ${k.t.flatMap((v, i) => (v !== fase[1][i] ? [ringkas(fase[1][i])] : [])).join('; ')}).` : ''}</p>
-          <a href="#/panduan" className="tautan">Cara mencampur dan keamanan bahan</a>
+          {!h.galat && <><p className="text-sm text-soft">Titik harus berada di bagian hijau.</p><Nutrisi hasil={h} /></>}
+          <div className="mt-2 grid items-start dua:grid-cols-[1fr_auto]">
+            <details className="open:dua:col-span-2">
+              <summary className="font-bold">Ubah target nutrisi</summary>
+              <div className="grid grid-cols-2 items-end gap-2.5">
+                {k.t.map((v, i) => <Angka key={i} label={LABEL_TARGET[i]} ribuan={i === 1} nilai={v} onUbah={(y) => ubah((x) => ({ ...x, t: x.t.map((z, j) => (j === i ? y : z)) }))} />)}
+              </div>
+              {k.t[3] > k.t[4] && <p className="awas mt-2">Kalsium minimum lebih besar dari maksimum.</p>}
+              <button className="tombol mt-3" onClick={() => ubah((x) => ({ ...x, t: [...fase[1]] }))}>Kembalikan target</button>
+            </details>
+            <a href="#/panduan" className="tautan">Cara mencampur dan keamanan bahan</a>
+          </div>
+          <p className="mt-1.5 text-sm text-soft">Sumber target: {fase[4]}{lama ? ' (acuan lama)' : ''}{k.t.some((v, i) => v !== fase[1][i]) ? ` Diubah sendiri: ${LABEL_TARGET.filter((_, i) => k.t[i] !== fase[1][i]).map((l, _, s) => (s.length ? l.replace(/ \(.*/, '').toLowerCase() : '')).join(', ')} (semula ${k.t.flatMap((v, i) => (v !== fase[1][i] ? [ringkas(fase[1][i])] : [])).join('; ')}).` : ''}</p>
         </div>
       </section>
       {dialog === 'simpan' && <Nama judul="Simpan formula" awal={formula ? `${formula.nama} 2` : judul(k)} onSimpan={(n) => void simpanBaru(n)} onTutup={() => setDialog(null)} />}
