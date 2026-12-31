@@ -4,11 +4,11 @@ import { MINGGU, type JenisTernak } from '../mesin/data'
 export function GrafikMakan({ a, f, minggu }: { a: JenisTernak; f: number; minggu?: number }) {
   const isi = (MINGGU[a] ?? []).flatMap((x, fase) => x.map(([m, g]) => ({ m, g, aktif: minggu ? m === minggu : fase === f })))
   const puncak = Math.max(...isi.map((x) => x.g))
-  const atas = Math.ceil(puncak / 25) * 25
+  const atas = Math.ceil(puncak / 20) * 20
   const dipilih = isi.find((x) => x.aktif && minggu)
   return (
     <div role="img" className="mt-5 flex min-h-[190px] flex-1 flex-col"
-      aria-label={`Jumlah makan naik dari ${isi[0].g} gram pada minggu ke-${isi[0].m} sampai ${puncak} gram mulai minggu ke-${isi.at(-1)!.m}.${dipilih ? ` Minggu ke-${dipilih.m}: ${dipilih.g} gram.` : ''}`}>
+      aria-label={`Jumlah makan naik dari ${isi[0].g} gram pada minggu ke-${isi[0].m} sampai ${puncak} gram mulai minggu ke-${isi.find((x) => x.g === puncak)!.m}.${dipilih ? ` Minggu ke-${dipilih.m}: ${dipilih.g} gram.` : ''}`}>
       <div className="relative ml-8 flex flex-1 items-end gap-[3px] border-b border-line sm:gap-[5px]">
         {[1, 2, 3, 4].map((i) => <span key={i} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${i * 25}%` }}><i className="absolute -top-2.5 -left-8 text-xs not-italic text-soft">{(atas * i) / 4}</i></span>)}
         {isi.map((x) => (
