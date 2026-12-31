@@ -61,7 +61,7 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
     const pasang = () => {
       const t = temaNyata(tema, mq.matches)
       document.documentElement.dataset.tema = t
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'gelap' ? '#110c09' : '#f5f3f1')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'gelap' ? '#121110' : '#f4f3f2')
     }
     pasang()
     mq.addEventListener('change', pasang)
@@ -122,7 +122,7 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
             <button className="tombol utama" onClick={() => void updateServiceWorker(true)}>Perbarui</button>
           </div>
         )}
-        <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 malam z-10 pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56">
+        <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 malam z-10 border-t border-line pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r">
           <div className="hidden items-center gap-3 px-6 pt-8 pb-7 leading-tight md:flex">
             <Merek><b className="text-lg">Takar Ransum</b><br /><span className="text-sm text-soft">Ayaka Farm</span></Merek>
           </div>

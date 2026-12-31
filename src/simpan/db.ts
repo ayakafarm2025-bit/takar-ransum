@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import { hariIni } from '../lib/format'
-import { bahanAwal, type Bahan } from '../mesin/data'
+import { bahanAwal, faseUntuk, lengkapi, type Bahan } from '../mesin/data'
 import { kerjaAwal, type Kerja } from '../mesin/hitung'
 
 export interface Formula { id?: number; nama: string; dibuat: string; diubah: string; isi: Kerja }
@@ -23,10 +23,13 @@ export const db = new BasisData()
 
 export const mejaAwal = (): Meja => ({ kerja: kerjaAwal(bahanAwal(2)), formulaId: null, kotor: false })
 export const simpanMeja = (m: Meja) => db.lain.put({ kunci: 'meja', nilai: m })
+/** Daftar bahan yang disimpan versi lama belum punya bahan bawaan yang baru. */
+export const lengkapiKerja = (k: Kerja): Kerja => ({ ...k, b: lengkapi(k.b, faseUntuk(k)[3]) })
 export const simpanTema = (t: Tema) => db.lain.put({ kunci: 'tema', nilai: t })
 export async function muat(): Promise<{ meja: Meja; tema: Tema }> {
   const [m, t] = await Promise.all([db.lain.get('meja'), db.lain.get('tema')])
-  return { meja: (m?.nilai as Meja) ?? mejaAwal(), tema: (t?.nilai as Tema) ?? 'ikut' }
+  const meja = (m?.nilai as Meja) ?? mejaAwal()
+  return { meja: { ...meja, kerja: lengkapiKerja(meja.kerja) }, tema: (t?.nilai as Tema) ?? 'gelap' }
 }
 
 export async function catatHarga(b: Pick<Bahan, 'id' | 'n'>, rp: number) {

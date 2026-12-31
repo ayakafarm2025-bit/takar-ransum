@@ -115,7 +115,8 @@ export const B0: BarisBahan[] = [
 ['sawit','Bungkil inti sawit',3000,[18.7,2050,11.57,.21,.16,.61,.34],[5,10,10,5,10,20],0,'#4a3a2a',0,''],
 ['keong','Tepung keong',6000,[44,2700,7.81,.69,.35,2.6,.89],[0,3,5,5,15,20],0,'#55655c',0,'Rebus dulu sebelum dikeringkan dan digiling.'],
 ['udang','Tepung kepala udang',5000,[30,2000,21.42,7.86,.9,1.5,.57],[0,3,5,5,15,20],0,'#d9705a',0,''],
-['kons','Konsentrat petelur',9000,[33,2100,6,11,1.2,1.9,.85],[0,0,40,0,0,40],0,'#94712d',0,'Isi angka sesuai label. Biasanya sudah mengandung premix dan garam.'],
+['kons','Konsentrat petelur',0,[30,1800,9,10.5,.6,1.7,.8],[0,0,40,0,0,40],0,'#94712d',0,'Angka ini batas mutu SNI, bukan isi satu merek. Ganti sesuai label. Biasanya sudah mengandung premix dan garam.'],
+['konsbr','Konsentrat pedaging',0,[37,2800,8,2.7,.8,2.5,.9],[40,40,0,0,0,0],0,'#b0603a',0,'Angka ini batas mutu SNI, bukan isi satu merek. Ganti sesuai label. Biasanya sudah mengandung premix dan garam.'],
 ['minyak','Minyak sawit',17000,[0,8600,0,0,0,0,0],[5,5,5,5,5,5],1,'#e2661a',0,''],
 ['kapur','Tepung batu (kapur pakan)',900,[0,0,0,38,0,0,0],[3,3,11,3,3,10],1,'#bdb8ac',0,'Gunakan kapur pakan, bukan kapur bangunan.'],
 ['dcp','DCP',11000,[0,0,0,22,18,0,0],[4,4,4,4,4,4],1,'#9aa0a3',0,''],
@@ -131,7 +132,23 @@ export interface Bahan {
   contoh: boolean
 }
 export const bahanAwal = (k: KolomBatas): Bahan[] =>
-  B0.map((b) => ({ id: b[0], n: b[1], rp: b[2], v: [...b[3]], max: b[4][k], on: !!b[5], c: b[6], min: b[7], note: b[8], contoh: true }))
+  B0.map((b) => ({ id: b[0], n: b[1], rp: b[2], v: [...b[3]], max: b[4][k], on: !!b[5], c: b[6], min: b[7], note: b[8], contoh: b[2] > 0 }))
+
+const KONS_LAMA = [33, 2100, 6, 11, 1.2, 1.9, .85] // tanpa sumber, dipakai sebelum angka SNI
+/** Tambahkan bahan bawaan yang baru ke daftar lama. Bahan yang sedang dipakai tidak diubah, jadi hitungannya tetap. */
+export function lengkapi(b: Bahan[], k: KolomBatas): Bahan[] {
+  const awal = bahanAwal(k)
+  const isi = b.map((x) => {
+    const baru = x.id === 'kons' && !x.on && x.v.length === KONS_LAMA.length && sama(x.v, KONS_LAMA) ? awal.find((y) => y.id === 'kons')! : null
+    return baru ? { ...x, v: baru.v, note: baru.note, ...(x.contoh ? { rp: 0, contoh: false } : {}) } : x
+  })
+  for (const [i, x] of awal.entries()) {
+    if (isi.some((y) => y.id === x.id)) continue
+    const sebelum = i ? isi.findIndex((y) => y.id === awal[i - 1].id) : -1
+    isi.splice(sebelum + 1, 0, { ...x, on: false })
+  }
+  return isi
+}
 
 /** Fase bertelur dan prelayer: pakannya tinggi kalsium. */
 export const tinggiKalsium = ([, t, , kolom]: Fase) => kolom === 2 || kolom === 5 || t[3] >= 2

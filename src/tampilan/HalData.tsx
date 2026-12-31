@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { hariIni, tanggal } from '../lib/format'
 import { bacaCadangan, buatCadangan, pulihkan, type Cadangan } from '../simpan/cadangan'
+import { lengkapiKerja } from '../simpan/db'
 import { Judul, Yakin } from './Dasar'
 import { useAplikasi } from './konteks'
 
@@ -30,7 +31,7 @@ export function HalData() {
     setCalon(null)
     try {
       await pulihkan(c)
-      setMeja(c.meja)
+      setMeja({ ...c.meja, kerja: lengkapiKerja(c.meja.kerja) })
       setTema(c.tema)
       kabari('Data berhasil dipulihkan.')
     } catch { setGalat('Gagal memulihkan. Data Anda tidak berubah.') }

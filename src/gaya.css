@@ -4,16 +4,16 @@
 @import '@fontsource/manrope/latin-600.css';
 @import '@fontsource/manrope/latin-700.css';
 
-/* Oranye #d8790e diambil dari logo Ayaka Farm dan hanya dipakai sebagai aksen: lambang, menu aktif, garis kecil.
-   malam: bidang cokelat kopi untuk menu dan hasil utama. utama: tombol dan pilihan aktif. aksen: oranye untuk teks. red: hanya untuk peringatan. */
+/* Oranye #d8790e diambil dari logo Ayaka Farm.
+   malam: menu, gelap di kedua tema. utama: tombol dan pilihan aktif. aksen: oranye untuk teks. isian: bidang di dalam panel. red: hanya untuk peringatan. */
 :root {
-  color-scheme: light; --bg: #f5f3f1; --field: #fff; --ink: #1f1713; --soft: #6b615b; --line: #e9e5e1; --tepi: #91877f;
-  --malam: #251812; --utama: #251812; --di-utama: #fff; --aksen: #9a5004; --ok: #1f7a45; --red: #b3261e; --red-muda: #fdf0ee; --tanda: #f4ece2; --di-tanda: #6b4a1f;
-  --bayang: 0 1px 2px rgb(37 24 18 / 0.04), 0 12px 32px -16px rgb(37 24 18 / 0.14);
+  color-scheme: light; --bg: #f4f3f2; --field: #fff; --isian: #f7f5f3; --ink: #1d1a18; --soft: #6b645f; --line: #e7e3df; --tepi: #8f8780;
+  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --batang: #efd9bf; --ok: #1f7a45; --red: #b3261e; --red-muda: #fbeceb; --tanda: #f4ece2; --di-tanda: #6b4a1f;
+  --bayang: 0 1px 2px rgb(29 26 24 / 0.04), 0 12px 32px -16px rgb(29 26 24 / 0.14);
 }
 :root[data-tema='gelap'] {
-  color-scheme: dark; --bg: #110c09; --field: #1c1410; --ink: #f5eee8; --soft: #bbada2; --line: #33271f; --tepi: #85776c;
-  --malam: #2a1b13; --utama: #e88a22; --di-utama: #1c1006; --aksen: #f2a14d; --ok: #63c790; --red: #ff9d90; --red-muda: #3a1c1a; --tanda: #372a1f; --di-tanda: #ecc793; --bayang: none;
+  color-scheme: dark; --bg: #121110; --field: #1c1a19; --isian: #262321; --ink: #f6f3f0; --soft: #aea69f; --line: #322e2b; --tepi: #857c75;
+  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f5a24c; --batang: #5a3c1f; --ok: #63c790; --red: #ff9d90; --red-muda: #3a1c1a; --tanda: #3a2b1c; --di-tanda: #ecc793; --bayang: none;
 }
 
 :root {
@@ -23,7 +23,7 @@
 
 @theme inline {
   --color-bg: var(--bg); --color-field: var(--field); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-tepi: var(--tepi);
-  --color-malam: var(--malam); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok);
+  --color-malam: var(--malam); --color-isian: var(--isian); --color-batang: var(--batang); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok);
   --color-red: var(--red); --color-red-muda: var(--red-muda); --color-tanda: var(--tanda); --color-di-tanda: var(--di-tanda);
   --font-sans: Manrope, system-ui, sans-serif;
 }
@@ -55,10 +55,22 @@
   @apply relative rounded-xl bg-red-muda py-2.5 pr-3 pl-10 text-[15px] leading-snug font-medium text-ink;
   &::before { content: ''; position: absolute; left: 11px; top: 11px; width: 19px; height: 19px; background: var(--red); mask: var(--segitiga) center / contain no-repeat; }
 }
-/* Bidang gelap di kedua tema. Warna di dalamnya ikut menyesuaikan. */
+/* Menu gelap di kedua tema. Warna di dalamnya ikut menyesuaikan. */
 @utility malam {
-  --ink: #fbf5ef; --soft: #cdbdb1; --line: rgb(255 255 255 / 0.13); --ok: #63c790; --field: var(--malam); --aksen: #f7b168; --red: #ff9d90; --red-muda: #4a2320;
+  --ink: #f6f3f0; --soft: #b5ada6; --line: #2e2a28; --aksen: #f5a24c;
   @apply bg-malam text-ink;
+}
+/* Kartu biaya utama. Oranye logo dibuat lebih tua supaya teks putih terbaca. */
+@utility bara {
+  --ink: #fff; --soft: #ffe9d3; --aksen: #fff; --isian: rgb(255 255 255 / 0.16);
+  @apply border-[#c9690f] text-ink; background: linear-gradient(140deg, #b95a06, #853a04);
+}
+/* Kotak isian di dasbor: label kecil di atas, nilai besar di bawah. */
+@utility ubin {
+  @apply relative flex min-w-0 cursor-text flex-col justify-between rounded-2xl border border-line bg-isian px-3.5 pt-3 pb-1 text-[13.5px] leading-tight text-soft focus-within:outline-3 focus-within:outline-ink;
+  & :is(input, select) { @apply mt-1 min-h-11 w-full min-w-0 rounded-lg bg-transparent p-0 text-lg font-bold tracking-tight text-ink outline-none; }
+  & select { padding-right: 24px; background-position: right 0 center; background-color: transparent; }
+  & option, & optgroup { background: var(--field); font-size: 16px; font-weight: 400; }
 }
 @utility tautan { @apply inline-flex min-h-11 items-center font-bold text-aksen underline underline-offset-4; }
 
