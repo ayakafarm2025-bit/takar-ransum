@@ -51,7 +51,7 @@ function bacaKerja(x: unknown): Kerja {
     a, f, t, b, ekor: angka(k.ekor, 'jumlah ternak'), gram: angka(k.gram, 'jumlah makan'), batch: angka(k.batch, 'jumlah campur'),
     ...(k.strain === undefined ? {} : { strain: teks(k.strain, 'nama strain', 40) }),
     ...(k.strainSendiri === true ? { strainSendiri: true } : {}),
-    ...(k.acuan === VERSI_ACUAN ? { acuan: VERSI_ACUAN } : {}),
+    ...(k.acuan === 2 || k.acuan === VERSI_ACUAN ? { acuan: k.acuan } : {}),
     ...(k.minggu === undefined ? {} : { minggu: angka(k.minggu, 'minggu umur') }),
     mode: k.mode === 'manual' ? 'manual' : 'auto',
     kg: Object.fromEntries(Object.entries(obj(k.kg, 'takaran')).map(([i, y]) => [i, angka(y, 'takaran')])),

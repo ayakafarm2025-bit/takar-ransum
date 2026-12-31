@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, MINGGU, MINGGU_AKHIR, NK, NN, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak } from '../../src/mesin/data'
+import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, MINGGU, MINGGU_AKHIR, NK, NN, STARTER_KUB1, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak } from '../../src/mesin/data'
 import { calc, cekBatas, check, hitung, kerjaAwal, solve } from '../../src/mesin/hitung'
 import { judul } from '../../src/mesin/ringkas'
 import { tampil1, v1 } from './v1'
@@ -33,7 +33,7 @@ it('target yang berlaku sama dengan angka yang disetujui pemilik (31-12-2026)', 
     petelur: [
       ['0–4 minggu', 20, 2900, 6, .8, 1.2, 1, .5], ['5–10 minggu', 19, 2800, 7, .8, 1.2, .9, .4], ['11–16 minggu', 15.5, 2700, 8, .8, 1.2, .7, .3],
       ['17–18 minggu', 16, 2700, 8, 2, 2.7, .75, .35], ['19–50 minggu', 16.5, 2700, 7, 3.25, 4.25, .8, .4], ['di atas 50 minggu', 16, 2650, 8, 3.5, 4.5, .75, .35]],
-    kub: [['0–4 minggu', 20, 2800, 7, .9, 1.1, .95, .4], ['5–20 minggu', 17.5, 2800, 7, .9, 1.1, .9, .4], ['di atas 20 minggu', 16.1, 2800, 8, 3.2, 4, .9, .4]],
+    kub: [['0–4 minggu', 21, 2850, 7, .9, 1.2, .95, .4], ['5–20 minggu', 17.5, 2800, 7, .9, 1.1, .9, .4], ['di atas 20 minggu', 16.1, 2800, 8, 3.2, 4, .9, .4]],
     itik: [['0–6 minggu', 18, 2700, 8, .8, 1.2, .85, .38], ['7–18 minggu', 15, 2600, 9, .8, 2, .65, .3], ['di atas 18 minggu', 17, 2650, 10, 2.9, 4.25, .9, .4]],
     bebek: [['1–30 hari', 20, 2850, 5, .8, 1.2, 1, .37], ['di atas 30 hari', 18, 2900, 5, .8, 1.2, .75, .28]],
   }
@@ -153,6 +153,18 @@ it('formula lama tetap menyebut umur dan sumber lama, termasuk bila targetnya pe
     const k = kerjaAwal(bahanAwal(p[3]), a, f)
     expect(faseUntuk(k)).toEqual(p)
     expect(acuanLama({ ...k, t: [1, ...k.t.slice(1)] })).toBe(false)
+  }
+})
+
+it('formula acuan versi 2 tetap terbaca: hanya starter ayam kampung yang dianggap lama', () => {
+  for (const { a, f, p } of semua) {
+    const k = { ...kerjaAwal(bahanAwal(p[3]), a, f), acuan: 2 }
+    const starter = a === 'kub' && f === 0
+    if (starter) k.t = [...STARTER_KUB1[1]]
+    for (const x of [k, { ...k, t: [k.t[0] + 1, ...k.t.slice(1, 5), .39, ...k.t.slice(6)] }]) {
+      expect(acuanLama(x)).toBe(starter)
+      expect(faseUntuk(x)).toEqual(starter ? STARTER_KUB1 : p)
+    }
   }
 })
 

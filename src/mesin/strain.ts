@@ -9,7 +9,7 @@ const DAGING = 'Umumnya dipelihara untuk daging. Jangan beri pakan fase Bertelur
 export const STRAIN: Record<JenisTernak, [string, Strain[]][]> = {
   petelur: [['Contoh strain', [{ n: 'Isa Brown' }, { n: 'Lohmann Brown' }, { n: 'Hy-Line Brown' }, { n: 'Hisex Brown' }, { n: 'Novogen Brown' }]]],
   kub: [
-    ['Unggul hasil seleksi', [{ n: 'KUB' }, { n: 'SenSi-1 Agrinak', ket: 'Hasil seleksi ayam Sentul. ' + DAGING }]],
+    ['Unggul hasil seleksi', [{ n: 'KUB' }, { n: 'KUB-2 Janaka' }, { n: 'KUB-2 Narayana' }, { n: 'SenSi-1 Agrinak', ket: 'Hasil seleksi ayam Sentul. ' + DAGING }]],
     ['Ayam lokal', [{ n: 'Kedu' }, { n: 'Cemani' }, { n: 'Pelung' }, { n: 'Sentul' }, { n: 'Nunukan' }, { n: 'Merawang' }, { n: 'Gaok' }]],
     ['Persilangan dan lainnya', [
       { n: 'Joper (Jawa Super)', ket: 'Persilangan pejantan ayam kampung dengan betina ayam ras petelur. ' + DAGING },
@@ -29,9 +29,9 @@ export const keteranganStrain = (a: JenisTernak, strain?: string) =>
 export function catatanTernak({ a, strain }: { a: JenisTernak; strain?: string }): string | null {
   const s = strain?.trim()
   if (a === 'kub') {
-    if (s === 'KUB') return 'Sebagian besar angka target berasal dari acuan ayam KUB.'
-    return s ? `Belum ada angka khusus untuk ${s}. Target memakai acuan ayam KUB, jadi kebutuhannya bisa berbeda.`
-      : 'Sebagian besar angka target berasal dari acuan ayam KUB (ayam kampung unggul). Kebutuhan ayam kampung lain bisa berbeda.'
+    if (s?.startsWith('KUB-2')) return 'Sebagian besar angka target berasal dari acuan ayam KUB-2.'
+    return s ? `Belum ada angka khusus untuk ${s}. Target memakai acuan ayam KUB-2, jadi kebutuhannya bisa berbeda.`
+      : 'Sebagian besar angka target berasal dari acuan ayam KUB-2 (ayam kampung unggul). Kebutuhan ayam kampung lain bisa berbeda.'
   }
   if (!s) return null
   if (a === 'petelur') return `Target memakai SNI, sama untuk semua strain. Ikuti panduan penyedia bibit ${s} bila angkanya berbeda.`

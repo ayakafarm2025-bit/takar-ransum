@@ -65,17 +65,17 @@ Buka alamatnya di Chrome saat ada internet, lalu tekan menu **Lainnya > Pasang a
 
 ## Ayam kampung
 
-Pilihan "Ayam kampung" bernama "Ayam KUB" di versi 1. Target, batas umur, dan jumlah makannya diganti pada 31 Desember 2026 atas persetujuan pemilik:
+Pilihan "Ayam kampung" bernama "Ayam KUB" di versi 1. Sejak 31 Desember 2026 acuannya ayam KUB-2, atas permintaan pemilik. Sumber utamanya materi *Potensi Produktivitas Ayam KUB-2*, Balai Penelitian Ternak, Tabel 1 (ransum yang diberikan saat membentuk KUB-2).
 
-| Fase | Sumber |
-| --- | --- |
-| Starter, 0–4 minggu | Juknis Budidaya Ayam KUB, BPTP Riau (2021), hal. 4 |
-| Grower, 5–20 minggu | Juknis hal. 7 dan 9, mengutip Iskandar (2017) |
-| Bertelur, di atas 20 minggu | Buku Saku Ayam KUB BPTP Sumatera Utara hal. 13, bimtek Puslitbangnak (2021) |
+| Fase | Protein, energi, kalsium | Lisin dan metionin | Jumlah makan |
+| --- | --- | --- | --- |
+| Starter, 0–4 minggu | KUB-2: 21–23%, 2.850–2.900 kkal/kg, 0,9–1,2% (dipakai batas bawahnya) | SNI 7783-1:2022 Mutu I dan Juknis BPTP Riau (2021) | Buku ayam KUB umum, 12,5 g |
+| Grower, 5–20 minggu | KUB-2: 17,5%, 2.800 kkal/kg, 0,9% | KUB-2 | Buku ayam KUB umum, 59 g |
+| Bertelur, di atas 20 minggu | KUB-2: 16,1%, 2.800 kkal/kg, 3,2% | KUB-2 | KUB-2: 90–100 g, dipakai 95 g |
 
-Angka grower dan bertelur adalah kadar gizi terhitung dari ransum contoh Balitnak, bukan SNI. Lisin starter (0,95) diambil dari SNI 7783-1:2022 Mutu I. Fosfor tersedia, serat, dan kalsium maksimum tetap dari versi 1. Jumlah makan starter (12,5 g) dan grower (59 g) adalah rata-rata tabel pemberian pakan.
+Angka itu kadar gizi terhitung, bukan SNI. Fosfor tersedia, serat, dan kalsium maksimum grower dan bertelur tetap dari versi 1. Sumbernya memakai fosfor tanpa menyebut total atau tersedia, jadi tidak disalin.
 
-Semua ini acuan ayam KUB, dan aplikasi menampilkan keterangannya. Daftar strain dan rumpun ada di `src/mesin/strain.ts`; pilihannya hanya keterangan dan tidak mengubah target. Kode datanya tetap `kub` supaya formula lama terbaca.
+Formula dengan acuan versi 2 (KUB-1) tetap memakai `STARTER_KUB1` sampai pengguna menekan "Pakai target baru". Daftar strain ada di `src/mesin/strain.ts`; pilihannya hanya keterangan dan tidak mengubah target. Kode datanya tetap `kub` supaya formula lama terbaca.
 
 ### Pilihan per minggu
 
@@ -85,7 +85,9 @@ Pilihan "Umur per minggu" (`MINGGU` di `src/mesin/data.ts`) hanya mengganti juml
 | --- | --- |
 | 1–4 | Buku Saku Ayam KUB BPTP Sumatera Utara, Tabel 3 (Balitnak) |
 | 5–24 | Juknis BPTP Riau (2021), Tabel 4 dan 6, mengutip Iskandar (2017) |
-| 25 ke atas | 90 g, angka fase Bertelur |
+| 25 ke atas | 95 g, tengah dari 90–100 g untuk KUB-2 (materi Balitnak) |
+
+Tabel mingguan khusus KUB-2 belum ditemukan. Materi Balitnak mencatat konsumsi sampai 10 minggu sebesar 2.557 g (KUB-2) dan 2.950 g (KUB-2 kaki kuning), sedangkan tabel ini berjumlah 2.191 g.
 
 Rata-rata minggu 1–4 dan 5–20 sama dengan jumlah makan bawaan fasenya (12,5 g dan 59 g). Pilihan bawaannya "Rata-rata semua minggu", jadi formula lama tidak berubah.
 

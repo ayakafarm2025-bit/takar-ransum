@@ -50,6 +50,12 @@ it('minggu umur ikut dicadangkan, dan minggu di luar fase ditolak', async () => 
   c.formula[0].isi.minggu = 9
   expect(() => bacaCadangan(JSON.stringify(c))).toThrow('minggu umur')
 })
+it('versi acuan formula lama ikut dicadangkan', async () => {
+  const kerja = mejaAwal().kerja
+  for (const acuan of [undefined, 2, 3]) await tambahFormula(String(acuan), { ...kerja, acuan })
+  const c = bacaCadangan(JSON.stringify(await buatCadangan()))
+  expect(c.formula.map((f) => f.isi.acuan)).toEqual([undefined, 2, 3])
+})
 it('file rusak ditolak dengan pesan jelas', async () => {
   const c = JSON.parse(JSON.stringify(await buatCadangan()))
   expect(() => bacaCadangan('halo')).toThrow('bukan file cadangan')
