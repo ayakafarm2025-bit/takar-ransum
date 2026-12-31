@@ -15,7 +15,7 @@ import { HalLainnya } from './HalLainnya'
 import { HalPanduan } from './HalPanduan'
 import { Dialog, Merek } from './Dasar'
 import { Konteks, type Aplikasi, type Halaman } from './konteks'
-import { pantauVersi, periksaVersi } from './versi'
+import { pantauVersi, pasangSaatAman, periksaVersi } from './versi'
 
 const ISI: Record<Halaman, () => ReactNode> = {
   hitung: HalHitung, bahan: HalBahan, formula: HalFormula, belanja: HalBelanja,
@@ -47,8 +47,12 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
   const hargaBaru = useMemo(() => terbaru(semuaHarga ?? []), [semuaHarga])
   const hasil = useMemo(() => hitung(meja.kerja, ringkas), [meja.kerja])
   const [daftarSW, setDaftarSW] = useState<ServiceWorkerRegistration>()
+  const [nanti, setNanti] = useState(false)
   const { needRefresh: [adaBaru, setAdaBaru], updateServiceWorker } = useRegisterSW({ onRegisteredSW: (_, r) => setDaftarSW(r) })
 
+  // Jangan muat ulang sendiri bila data terakhir gagal tersimpan
+  const adaIsian = hal === 'bahan' || hal === 'belanja' || hal === 'bandingkan' || hal === 'data'
+  useEffect(() => (adaBaru && !gagal ? pasangSaatAman(adaIsian, () => void updateServiceWorker(true)) : undefined), [adaBaru, gagal, adaIsian, updateServiceWorker])
   useEffect(() => (daftarSW ? pantauVersi(daftarSW) : undefined), [daftarSW])
 
   useEffect(() => { simpanMeja(meja).then(() => setGagal(false), () => setGagal(true)) }, [meja])
@@ -84,7 +88,7 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
       ubahHarga: (b, rp) => { ubahBahan(b.id, { rp, contoh: false }); catatHarga(b, rp).catch(() => setGagal(true)) },
       cariVersi: async () => {
         const x = await periksaVersi(daftarSW)
-        if (x === 'baru') setAdaBaru(true)
+        if (x === 'baru') { setAdaBaru(true); setNanti(false) }
         else kabari(x === 'terbaru' ? 'Aplikasi sudah versi terbaru.' : 'Belum bisa memeriksa. Pastikan ada internet, lalu coba lagi.')
       },
       buka: (h) => { location.hash = '/' + h },
@@ -111,10 +115,10 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
         <div role="status" className="pointer-events-none fixed inset-x-0 bottom-20 z-20 px-4 text-center md:bottom-6 md:left-56">
           {pesan && <span className="inline-block rounded-lg bg-ink px-4 py-2 font-medium text-bg">{pesan}</span>}
         </div>
-        {adaBaru && (
+        {adaBaru && !nanti && (
           <div role="alert" className="fixed inset-x-2 bottom-20 z-10 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-xl border border-tepi bg-field p-3 shadow-lg md:bottom-6">
             <span className="flex-1 basis-40">Versi baru aplikasi sudah siap.</span>
-            <button className="tombol" onClick={() => setAdaBaru(false)}>Nanti</button>
+            <button className="tombol" onClick={() => setNanti(true)}>Nanti</button>
             <button className="tombol utama" onClick={() => void updateServiceWorker(true)}>Perbarui</button>
           </div>
         )}

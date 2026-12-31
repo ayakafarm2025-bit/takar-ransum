@@ -42,7 +42,7 @@ Jangan mengganti alamat setelah dipakai orang. Data tersimpan per alamat, jadi p
 
 Setiap perubahan di cabang `main` diuji, dibangun, lalu dipasang ke GitHub Pages oleh `.github/workflows/pasang.yml`. Sekali saja, buka **Settings > Pages** dan pilih **GitHub Actions** pada bagian Source. Di akun GitHub gratis, repositorinya harus Public.
 
-Aplikasi memeriksa versi baru saat dimuat, saat dibuka kembali, saat internet kembali, dan setiap jam (`src/tampilan/versi.ts`). Pengguna juga bisa menekan **Lainnya > Periksa versi baru**. Versi baru dipasang setelah pengguna menekan **Perbarui**; data di IndexedDB tidak disentuh.
+Aplikasi memeriksa versi baru saat dimuat, saat dibuka kembali, saat internet kembali, dan setiap jam (`src/tampilan/versi.ts`). Pengguna juga bisa menekan **Lainnya > Periksa versi baru**. Versi baru terpasang sendiri bila aplikasi baru dibuka dan belum disentuh, atau sudah 5 menit tidak disentuh. Selama aplikasi dipakai, yang muncul hanya pesan dengan tombol **Perbarui**. Data di IndexedDB tidak disentuh.
 
 ## Memasang di HP Android
 

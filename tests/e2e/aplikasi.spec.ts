@@ -329,7 +329,8 @@ test('ayam petelur punya 6 fase urut umur, prelayer memberi peringatan kalsium',
   await expect(page.getByLabel('Makan (gram/ekor/hari)')).toHaveValue('12,5')
 })
 
-test('aplikasi yang dibuka kembali tanpa dimuat ulang menemukan versi baru, dan datanya tetap ada', async ({ page }) => {
+/** Server sendiri supaya uji bisa menerbitkan versi berikutnya. */
+async function serverVersi(uji: (alamat: string, terbitkan: () => void) => Promise<void>) {
   const jenis: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' }
   let akhiran = ''
   const server = createServer((q, r) => {
@@ -342,14 +343,20 @@ test('aplikasi yang dibuka kembali tanpa dimuat ulang menemukan versi baru, dan 
   })
   await new Promise<void>((ya) => server.listen(0, ya))
   try {
-    await page.goto(`http://localhost:${(server.address() as { port: number }).port}/#/lainnya`)
+    await uji(`http://localhost:${(server.address() as { port: number }).port}/`, () => { akhiran += '\n// versi berikutnya' })
+  } finally { server.closeAllConnections(); server.close() }
+}
+
+test('aplikasi yang dibuka kembali tanpa dimuat ulang menemukan versi baru, dan datanya tetap ada', async ({ page }) => {
+  await serverVersi(async (alamat, terbitkan) => {
+    await page.goto(alamat + '#/lainnya')
     await page.evaluate(() => navigator.serviceWorker.ready)
     await page.reload() // sejak ini halaman dilayani dari simpanan
     await page.getByRole('button', { name: 'Periksa versi baru' }).click()
     await expect(page.getByText('Aplikasi sudah versi terbaru.')).toBeVisible()
     await tab(page, 'Hitung')
     await page.getByLabel('Jumlah ternak (ekor)').fill('777')
-    akhiran = '\n// versi berikutnya'
+    terbitkan()
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
     await expect(page.getByText('Versi baru aplikasi sudah siap.')).toBeVisible()
     await page.getByRole('button', { name: 'Nanti' }).click()
@@ -360,5 +367,46 @@ test('aplikasi yang dibuka kembali tanpa dimuat ulang menemukan versi baru, dan 
     await expect(page.getByText('Versi baru aplikasi sudah siap.')).toBeHidden()
     await tab(page, 'Hitung')
     await expect(page.getByLabel('Jumlah ternak (ekor)')).toHaveValue('777')
-  } finally { server.closeAllConnections(); server.close() }
+  })
+})
+
+test('versi baru terpasang sendiri saat aplikasi baru dibuka atau lama tidak disentuh, tetapi tidak saat dipakai', async ({ page }) => {
+  await serverVersi(async (alamat, terbitkan) => {
+    const menunggu = () => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)
+    const kembali = () => page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    const pesan = page.getByText('Versi baru aplikasi sudah siap.')
+    await page.clock.install()
+    await page.goto(alamat)
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.getByLabel('Jumlah ternak (ekor)').fill('777')
+    await page.waitForTimeout(300)
+
+    // Baru dibuka dan belum disentuh: langsung terpasang
+    terbitkan()
+    await Promise.all([page.waitForEvent('load'), page.reload()])
+    await page.waitForEvent('load')
+    await expect(page.getByLabel('Jumlah ternak (ekor)')).toHaveValue('777')
+    await expect.poll(menunggu).toBe(false)
+
+    // Sedang dipakai: hanya pesan
+    await tab(page, 'Belanja')
+    await page.getByLabel('Jumlah hari').fill('12')
+    terbitkan()
+    await kembali()
+    await expect(pesan).toBeVisible()
+    await page.getByRole('button', { name: 'Nanti' }).click()
+    await page.clock.fastForward('10:00')
+    await kembali()
+    await expect(page.getByLabel('Jumlah hari')).toHaveValue('12')
+    expect(await menunggu()).toBe(true)
+
+    // Kembali ke Hitung lalu 5 menit tidak disentuh, walau tadi memilih Nanti
+    await tab(page, 'Hitung')
+    await page.getByLabel('Jumlah ternak (ekor)').fill('888')
+    await kembali()
+    expect(await menunggu()).toBe(true)
+    await Promise.all([page.waitForEvent('load'), page.clock.fastForward('06:00')])
+    await expect(page.getByLabel('Jumlah ternak (ekor)')).toHaveValue('888')
+    await expect.poll(menunggu).toBe(false)
+  })
 })
