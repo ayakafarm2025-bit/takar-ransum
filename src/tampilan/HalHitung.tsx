@@ -140,8 +140,12 @@ export function HalHitung() {
                 </select>
               </label>
             )}
-            <Angka ubin className={manual ? 'col-span-2' : ''} label="Makan (gram/ekor/hari)" ribuan nilai={k.gram} onUbah={(gram) => ubah((x) => ({ ...x, gram }))} />
-            {!manual && <Angka ubin label="Sekali campur (kg)" ribuan nilai={k.batch} onUbah={(batch) => ubah((x) => ({ ...x, batch }))} />}
+            <Angka ubin label="Makan (gram/ekor/hari)" ribuan nilai={k.gram} onUbah={(gram) => ubah((x) => ({ ...x, gram }))} />
+            <div className="ubin cursor-default bg-transparent" data-testid="total-makan">
+              <span>Total makan per hari <span className="hidden min-[1100px]:block">(dihitung otomatis)</span></span>
+              <b className="mt-1 flex min-h-11 items-center text-lg tracking-tight text-ink">{nf(h.perHari, 1)} kg</b>
+            </div>
+            {!manual && <Angka ubin className="col-span-2" label="Sekali campur (kg)" ribuan nilai={k.batch} onUbah={(batch) => ubah((x) => ({ ...x, batch }))} />}
             <label className="ubin col-span-2">{LABEL_STRAIN[k.a]}
               <select value={k.strainSendiri ? '*' : k.strain ?? ''}
                 onChange={(e) => { const s = e.target.value; ubah((x) => ({ ...x, strain: s === '*' ? '' : s || undefined, strainSendiri: s === '*' || undefined })) }}>
