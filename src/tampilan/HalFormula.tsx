@@ -29,14 +29,17 @@ export function HalFormula() {
         <ul className="mt-4 grid gap-4 empty:hidden lg:grid-cols-2 lg:items-start">
           {daftar?.map(({ f, h }) => (
             <li key={f.id} data-testid="formula" className="panel">
-              <h2 className="[overflow-wrap:anywhere]">{f.nama}</h2>
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="min-w-0 [overflow-wrap:anywhere]">{f.nama}</h2>
+                {!h.galat && <p className="shrink-0 text-right leading-tight"><b className="text-xl">{rupiah(h.rp)}</b><br /><span className="text-sm text-soft">per kg</span></p>}
+              </div>
               <p>{judul(f.isi)}</p>
-              <p className="text-sm text-soft">Diubah {tanggal(f.diubah)}{h.galat ? '' : ` · ${rupiah(h.rp)}/kg`} {!h.galat && adaHargaContoh(h) && <TandaContoh />}</p>
+              <p className="text-sm text-soft">Diubah {tanggal(f.diubah)} {!h.galat && adaHargaContoh(h) && <TandaContoh />}</p>
               {!h.memenuhi && <p className="mt-1 font-medium text-red">{h.pesan}</p>}
-              {h.tinggiKalsium && <p className="mt-1 text-sm">{PERINGATAN_KALSIUM}</p>}
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button className="tombol utama" onClick={() => (meja.kotor ? setAksi({ jenis: 'buka', f }) : bukaFormula(f))}>Buka dan ubah</button>
-                <button className="tombol" disabled={!!h.galat} onClick={() => bagikanTeks(teksFormula(f.isi, h, f.nama))}>Salin untuk WhatsApp</button>
+              {h.tinggiKalsium && <p className="awas mt-3 text-sm">{PERINGATAN_KALSIUM}</p>}
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button className="tombol utama px-2" onClick={() => (meja.kotor ? setAksi({ jenis: 'buka', f }) : bukaFormula(f))}>Buka dan ubah</button>
+                <button className="tombol px-2" disabled={!!h.galat} onClick={() => bagikanTeks(teksFormula(f.isi, h, f.nama))}>Salin untuk WhatsApp</button>
               </div>
               <details className="mt-1">
                 <summary className="text-sm font-medium text-soft">Tindakan lain</summary>

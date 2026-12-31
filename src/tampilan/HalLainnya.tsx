@@ -24,7 +24,7 @@ export function HalLainnya() {
           ))}
         </ul>
         <section className="panel"><h2 className="mb-3">Tampilan</h2>
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Tampilan">
+        <div className="pilihan grid-cols-3" role="group" aria-label="Tampilan">
           {TEMA.map(([t, n]) => <button key={t} className="tombol px-2" aria-pressed={t === tema} onClick={() => setTema(t)}>{n}</button>)}
         </div>
         </section>
@@ -33,6 +33,7 @@ export function HalLainnya() {
           : pasang === 'siap' ? <button className="tombol utama" onClick={() => void pasangAplikasi.minta()}>Pasang aplikasi</button>
           : <p>Buka halaman ini di Chrome, tekan tombol menu titik tiga di kanan atas, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</p>}
         <p className="mt-2 text-soft">Setelah dibuka sekali dengan internet, aplikasi bisa dipakai tanpa internet. Data Anda hanya tersimpan di HP ini.</p></section>
+        <p><a href="./privasi.html" className="tautan">Kebijakan privasi</a></p>
       </div></div>
     </>
   )

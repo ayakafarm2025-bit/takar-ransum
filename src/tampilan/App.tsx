@@ -13,7 +13,7 @@ import { HalFormula } from './HalFormula'
 import { HalHitung } from './HalHitung'
 import { HalLainnya } from './HalLainnya'
 import { HalPanduan } from './HalPanduan'
-import { Dialog } from './Dasar'
+import { Dialog, Merek } from './Dasar'
 import { Konteks, type Aplikasi, type Halaman } from './konteks'
 
 const ISI: Record<Halaman, () => ReactNode> = {
@@ -53,7 +53,7 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
     const pasang = () => {
       const t = temaNyata(tema, mq.matches)
       document.documentElement.dataset.tema = t
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'gelap' ? '#4a2905' : '#d8790e')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'gelap' ? '#1f1a16' : '#ffffff')
     }
     pasang()
     mq.addEventListener('change', pasang)
@@ -110,8 +110,8 @@ export function App({ meja: mejaMula, tema: temaMula, gagal: gagalMula }: { meja
           </div>
         )}
         <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-field pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r">
-          <div className="hidden min-h-[73px] items-center bg-kepala px-6 text-lg font-bold text-di-kepala md:flex">
-            Takar Ransum
+          <div className="hidden min-h-[73px] items-center gap-3 border-b border-line px-5 leading-tight md:flex">
+            <Merek><b className="text-lg">Takar Ransum</b><br /><span className="text-sm text-soft">Ayaka Farm</span></Merek>
           </div>
           <div className="mx-auto grid max-w-[640px] grid-cols-5 md:grid-cols-1 md:gap-1 md:p-3">
             {TAB.map(([h, n, d, anak]) => {

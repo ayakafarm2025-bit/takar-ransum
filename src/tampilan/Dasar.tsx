@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { bacaAngka, tulisAngka } from '../lib/format'
+import { Logo } from './Logo'
 
 interface AngkaProps {
   nilai: number; onUbah: (x: number) => void; label: string
@@ -8,14 +9,17 @@ interface AngkaProps {
   /** Isian bernilai besar: titik dibaca sebagai pemisah ribuan */
   ribuan?: boolean
   className?: string
+  /** Tulisan kecil di dalam kotak, sebelum angka */
+  awalan?: string
 }
 /** Kotak angka yang menerima koma maupun titik desimal. */
-export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false, className = '' }: AngkaProps) {
+export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false, className = '', awalan }: AngkaProps) {
   const [ketik, setKetik] = useState<string | null>(null)
   const id = useId()
   const salah = ketik !== null && bacaAngka(ketik, ribuan) === null
   return (
-    <div className={`min-w-0 ${className}`}>
+    <div className={`relative min-w-0 ${className}`}>
+      {awalan && <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 text-soft">{awalan}</span>}
       {tampilLabel && <label htmlFor={id} className="block text-sm font-medium">{label}</label>}
       <input
         id={id} className={`kotak ${tampilLabel ? '' : 'mt-0 text-right'} ${salah ? 'border-red' : ''}`} type="text" inputMode="decimal" autoComplete="off"
@@ -82,7 +86,7 @@ export function Nama({ judul, awal, onSimpan, onTutup }: { judul: string; awal: 
 export const TandaContoh = () => <span className="tanda">harga contoh</span>
 export const TandaRagu = () => <span className="tanda">belum terverifikasi</span>
 export const Judul = ({ children, kembali }: { children: ReactNode; kembali?: () => void }) => (
-  <header className="bg-kepala text-di-kepala">
+  <header className="border-b border-line bg-field">
     <div className="lebar flex min-h-16 items-center gap-2 py-2 md:min-h-[73px]">
       {kembali && (
         <button className="-ml-3 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg" aria-label="Kembali" onClick={kembali}>
@@ -92,4 +96,12 @@ export const Judul = ({ children, kembali }: { children: ReactNode; kembali?: ()
       <h1>{children}</h1>
     </div>
   </header>
+)
+/** Kepala halaman utama dan menu samping: lambang dan nama. */
+export const Merek = ({ children }: { children: ReactNode }) => (
+  <><Logo className="h-10 w-[35px] shrink-0 text-merek" /><div className="min-w-0">{children}</div></>
+)
+/** Tanda centang untuk keadaan yang sudah baik */
+export const Centang = () => (
+  <svg className="mt-px shrink-0" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" className="fill-ok" /><path d="M7.5 12.5l3 3 6-6.5" className="stroke-field" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
 )

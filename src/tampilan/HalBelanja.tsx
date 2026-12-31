@@ -29,7 +29,7 @@ export function HalBelanja() {
             {pilihan.map((x) => <option key={x.kunci} value={x.kunci}>{x.nama}</option>)}
           </select>
         </label>
-        <div className="my-3 grid grid-cols-2 gap-2" role="group" aria-label="Dihitung menurut">
+        <div className="pilihan my-3 grid-cols-2" role="group" aria-label="Dihitung menurut">
           <button className="tombol px-2" aria-pressed={cara === 'hari'} onClick={() => setCara('hari')}>Untuk berapa hari</button>
           <button className="tombol px-2" aria-pressed={cara === 'kg'} onClick={() => setCara('kg')}>Untuk berapa kg</button>
         </div>
@@ -46,8 +46,8 @@ export function HalBelanja() {
             <h2>Yang perlu dibeli</h2>
             <ul className="mt-2 tabular-nums" data-testid="belanja">
               {baris.map((b) => (
-                <li key={b.id} className="flex justify-between gap-3 border-b border-line py-2">
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{b.n}<br /><b className="text-lg">{berat(b.kg)}</b></span>
+                <li key={b.id} className="flex justify-between gap-3 border-b border-line py-2.5">
+                  <span className="min-w-0 [overflow-wrap:anywhere]"><span className="font-medium">{b.n}</span><br /><span className="text-soft">{berat(b.kg)}</span></span>
                   <span className="shrink-0 text-right">{rupiah(b.rp)}{b.contoh && <><br /><TandaContoh /></>}</span>
                 </li>
               ))}

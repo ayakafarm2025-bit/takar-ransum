@@ -37,13 +37,13 @@ export function HalBandingkan() {
             </label>
           ))}
         </div>
-        <div className="my-3 grid grid-cols-2 gap-2" role="group" aria-label="Harga yang dipakai">
+        <div className="pilihan my-3 grid-cols-2" role="group" aria-label="Harga yang dipakai">
           <button className="tombol px-2" aria-pressed={baru} onClick={() => setBaru(true)}>Harga terbaru</button>
           <button className="tombol px-2" aria-pressed={!baru} onClick={() => setBaru(false)}>Harga saat disimpan</button>
         </div>
         {(dua[0].kerja.a !== dua[1].kerja.a || dua[0].kerja.f !== dua[1].kerja.f) && <p className="awas mb-3">Ternak atau fasenya berbeda, jadi kedua formula tidak bisa saling menggantikan.</p>}
         {!gagal && dua[0].kunci !== dua[1].kunci && (
-          <p className="mb-2 text-lg font-bold text-ok" data-testid="selisih">{Math.abs(selisih) < 0.5 ? 'Biaya kedua formula sama.' : `Formula ${selisih > 0 ? 'B' : 'A'} lebih murah ${rupiah(Math.abs(selisih))} per kg${dua[selisih > 0 ? 1 : 0].hasil.memenuhi ? '' : ', tetapi belum memenuhi target'}.`}</p>
+          <p className="mb-2 text-lg font-bold" data-testid="selisih">{Math.abs(selisih) < 0.5 ? 'Biaya kedua formula sama.' : `Formula ${selisih > 0 ? 'B' : 'A'} lebih murah ${rupiah(Math.abs(selisih))} per kg${dua[selisih > 0 ? 1 : 0].hasil.memenuhi ? '' : ', tetapi belum memenuhi target'}.`}</p>
         )}
         <table className="w-full table-fixed tabular-nums">
           <thead><tr><th className={kepala}><span className="sr-only">Hal</span></th><th className={sel}>Formula A</th><th className={sel}>Formula B</th></tr></thead>

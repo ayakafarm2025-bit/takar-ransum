@@ -5,9 +5,10 @@ import { acuanLama, B0, FASE_AWAL, faseUntuk, T, URUTAN, VERSI_ACUAN, type Jenis
 import { adaHargaContoh, judul, PERINGATAN_KALSIUM, teksFormula } from '../mesin/ringkas'
 import { catatanTernak, keteranganStrain, LABEL_STRAIN, STRAIN } from '../mesin/strain'
 import { db, mejaAwal, tambahFormula } from '../simpan/db'
-import { Angka, Nama, TandaContoh, TandaRagu, Yakin } from './Dasar'
-import { Karung } from './Karung'
+import { Angka, Centang, Nama, TandaContoh, TandaRagu, Yakin } from './Dasar'
+import { Komposisi } from './Komposisi'
 import { useAplikasi } from './konteks'
+import { Logo } from './Logo'
 import { LembarFormula } from './LembarCetak'
 import { Nutrisi } from './Nutrisi'
 
@@ -53,12 +54,13 @@ export function HalHitung() {
 
   return (
     <>
-      <header className="bg-kepala text-di-kepala">
-        <div className="lebar flex min-h-[72px] items-center py-3">
+      <header className="border-b border-line bg-field">
+        <div className="lebar flex min-h-[72px] items-center gap-3 py-3">
+          <Logo className="h-10 w-[35px] shrink-0 text-merek md:hidden" />
           <div className="min-w-0">
-            <h1>Takar Ransum Unggas</h1>
-            <p className="text-sm [overflow-wrap:anywhere]">
-              {formula ? <>Formula terbuka: <b>{formula.nama}</b>{meja.kotor ? ' (ada perubahan belum disimpan)' : ''}</> : 'Campuran termurah menurut kebutuhan nutrisi ternak Anda.'}
+            <h1 className="text-[22px] leading-tight">Takar Ransum Unggas</h1>
+            <p className="text-sm text-soft [overflow-wrap:anywhere]">
+              {formula ? <>Formula terbuka: <b className="text-ink">{formula.nama}</b>{meja.kotor ? ' (ada perubahan belum disimpan)' : ''}</> : 'Ayaka Farm'}
             </p>
           </div>
         </div>
@@ -67,7 +69,7 @@ export function HalHitung() {
         <div className="lebar grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
           <div className="panel">
             <h2>Data ternak</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Jenis unggas">
+            <div className="pilihan mt-3 grid-cols-2" role="group" aria-label="Jenis unggas">
               {(Object.keys(T) as JenisTernak[]).map((a) => (
                 <button key={a} className="tombol" aria-pressed={a === k.a} onClick={() => pilihFase(a, FASE_AWAL[a])}>{T[a].n}</button>
               ))}
@@ -110,12 +112,15 @@ export function HalHitung() {
                 ))}
               </dl>
             )}
-            <p role="status" data-testid="status" className={`mt-4 font-medium ${h.memenuhi ? 'text-ok' : 'awas'}`}>
-              {h.pesan}{h.memenuhi && h.nutrisi.some((n) => n.belumVerifikasi) ? ' Sebagian target adalah acuan umum dan belum terverifikasi.' : ''}
-            </p>
+            <div role="status" data-testid="status" className="mt-4">
+              {h.memenuhi
+                ? <p className="flex gap-2 font-bold"><Centang />{h.pesan}</p>
+                : <p className="awas">{h.pesan}</p>}
+              {h.memenuhi && h.nutrisi.some((n) => n.belumVerifikasi) && <p className="mt-1 text-sm text-soft">Sebagian target adalah acuan umum dan belum terverifikasi.</p>}
+            </div>
             {h.tinggiKalsium && <p className="awas mt-3">{PERINGATAN_KALSIUM}</p>}
             {contoh && <p className="mt-2 text-sm">Biaya ini masih memakai <b>harga contoh</b>. <a className="tautan" href="#/bahan">Isi harga Anda</a></p>}
-            {!h.galat && <div className="mt-4 border-t border-line pt-4"><Karung hasil={h} /></div>}
+            {!h.galat && <div className="mt-4 border-t border-line pt-4"><Komposisi hasil={h} /></div>}
           </div>
         </div>
       </section>
@@ -139,35 +144,39 @@ export function HalHitung() {
       <section className="lebar grid gap-4 py-4 lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="panel">
           <h2>Takaran campuran</h2>
-          <div className="my-2.5 grid grid-cols-2 gap-2" role="group" aria-label="Cara menghitung">
+          <div className="pilihan my-3 grid-cols-2" role="group" aria-label="Cara menghitung">
             <button className="tombol px-2" aria-pressed={!manual} onClick={() => manual && ubah((x) => ({ ...x, mode: 'auto' }))}>Otomatis termurah</button>
             <button className="tombol px-2" aria-pressed={manual} onClick={() => !manual && keManual()}>Atur sendiri</button>
           </div>
           <p className="text-sm text-soft">{manual ? `Ketik kg setiap bahan. Total sekarang ${nf(h.total, 2)} kg.` : `Dihitung ulang setiap kali harga, bahan, atau target berubah. Total ${nf(h.total)} kg.`}</p>
           {(manual || !h.galat) && (
-            <table className="w-full tabular-nums [&_td]:border-b [&_td]:border-line [&_td]:py-2 [&_td]:pl-2 [&_td]:text-right [&_td:first-child]:pl-0 [&_td:first-child]:text-left [&_th]:border-b [&_th]:border-line [&_th]:py-2 [&_th]:text-right [&_th]:text-sm [&_th]:font-medium [&_th]:text-soft [&_th:first-child]:text-left">
-              <thead><tr><th>Bahan</th><th>%</th><th>{manual ? 'Kg' : 'Berat'}</th><th>Rupiah</th></tr></thead>
+            <table className="mt-2 w-full tabular-nums [&_td]:border-b [&_td]:border-line [&_td]:py-2.5 [&_td]:pl-2 [&_td]:text-right [&_td:first-child]:pl-0 [&_td:first-child]:text-left [&_th]:border-b [&_th]:border-line [&_th]:py-2 [&_th]:text-right [&_th]:text-sm [&_th]:font-medium [&_th]:text-soft [&_th:first-child]:text-left [&_tfoot_td]:border-0">
+              <thead><tr><th>Bahan</th><th>{manual ? 'Kg' : 'Berat'}</th><th>Rupiah</th></tr></thead>
               <tbody>
                 {h.on.map((b, i) => (manual || h.pct[i] > 0.0004) && (
                   <tr key={b.id}>
-                    <td className="[overflow-wrap:anywhere]"><i className="mr-2 inline-block size-2.5 rounded-sm border border-black/15" style={{ background: b.c }} />{b.n}{b.contoh && <><br /><TandaContoh /></>}</td>
-                    <td>{nf(h.pct[i], 2)}</td>
-                    <td className={manual ? 'w-24' : 'whitespace-nowrap'}>
+                    <td className="[overflow-wrap:anywhere]">
+                      <div className="flex gap-2.5">
+                        <i className="mt-1.5 size-3 shrink-0 rounded-sm" style={{ background: b.c }} />
+                        <div className="min-w-0"><span className="font-medium">{b.n}</span><div className="text-sm text-soft">{nf(h.pct[i], 2)}%{b.contoh && <> <TandaContoh /></>}</div></div>
+                      </div>
+                    </td>
+                    <td className={manual ? 'w-28' : 'whitespace-nowrap font-medium'}>
                       {manual ? <Angka tampilLabel={false} label={`Kg ${b.n}`} ribuan nilai={k.kg[b.id] || 0} onUbah={(x) => ubah((y) => ({ ...y, kg: { ...y.kg, [b.id]: x } }))} /> : berat((h.pct[i] * h.total) / 100)}
                     </td>
                     <td>{nf((h.pct[i] / 100) * h.total * b.rp)}</td>
                   </tr>
                 ))}
               </tbody>
-              {!h.galat && <tfoot><tr className="font-bold"><td>Total</td><td data-testid="total-persen">{nf(h.pct.reduce((a, b) => a + b, 0), 2)}</td><td className="whitespace-nowrap">{nf(h.total, 2)}{manual ? '' : ' kg'}</td><td>{nf(h.total * h.rp)}</td></tr></tfoot>}
+              {!h.galat && <tfoot><tr className="font-bold"><td>Total <span className="text-sm font-normal text-soft"><span data-testid="total-persen">{nf(h.pct.reduce((a, b) => a + b, 0), 2)}</span>%</span></td><td className="whitespace-nowrap">{nf(h.total, 2)}{manual ? '' : ' kg'}</td><td>{nf(h.total * h.rp)}</td></tr></tfoot>}
             </table>
           )}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {formula && meja.kotor && <button className="tombol utama" onClick={() => void simpanPerubahan()}>Simpan perubahan</button>}
-            <button className={`tombol ${formula ? '' : 'utama'}`} onClick={() => setDialog('simpan')}>{formula ? 'Simpan sebagai baru' : 'Simpan formula'}</button>
-            <button className="tombol" disabled={!!h.galat} onClick={() => bagikanTeks(teksFormula(k, h, formula?.nama))}>Salin untuk WhatsApp</button>
-            <button className="tombol" disabled={!!h.galat} onClick={() => cetak(<LembarFormula kerja={k} hasil={h} nama={formula?.nama} />, formula?.nama ?? judul(k))}>Cetak atau PDF</button>
-            {(formula || meja.kotor) && <button className="tombol" onClick={() => setDialog('baru')}>Mulai formula baru</button>}
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {formula && meja.kotor && <button className="tombol utama col-span-2" onClick={() => void simpanPerubahan()}>Simpan perubahan</button>}
+            <button className={`tombol col-span-2 ${formula ? '' : 'utama'}`} onClick={() => setDialog('simpan')}>{formula ? 'Simpan sebagai baru' : 'Simpan formula'}</button>
+            <button className="tombol px-2" disabled={!!h.galat} onClick={() => bagikanTeks(teksFormula(k, h, formula?.nama))}>Salin untuk WhatsApp</button>
+            <button className="tombol px-2" disabled={!!h.galat} onClick={() => cetak(<LembarFormula kerja={k} hasil={h} nama={formula?.nama} />, formula?.nama ?? judul(k))}>Cetak atau PDF</button>
+            {(formula || meja.kotor) && <button className="tombol col-span-2" onClick={() => setDialog('baru')}>Mulai formula baru</button>}
           </div>
         </div>
         <div className="panel">

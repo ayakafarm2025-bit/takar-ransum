@@ -31,17 +31,17 @@ function Baris({ b, onHapus }: { b: Bahan; onHapus: () => void }) {
   const bawaan = B0.find((x) => x[0] === b.id)
   return (
     <li className="border-b border-line py-2">
-      <div className="grid grid-cols-[minmax(0,1fr)_116px] items-center gap-2">
-        <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
+      <div className="grid grid-cols-[minmax(0,1fr)_128px] items-center gap-x-3">
+        <label className="flex min-h-12 cursor-pointer items-center gap-3">
           <input type="checkbox" className="size-6 shrink-0 accent-utama" checked={b.on} onChange={(e) => ubahBahan(b.id, { on: e.target.checked })} />
-          <span className="min-w-0 [overflow-wrap:anywhere]">{b.n}</span>
+          <span className={`min-w-0 [overflow-wrap:anywhere] ${b.on ? 'font-medium' : 'text-soft'}`}>{b.n}</span>
         </label>
-        <Angka tampilLabel={false} label={`Harga ${b.n} per kg`} ribuan nilai={b.rp} onUbah={(rp) => ubahHarga(b, rp)} />
+        <Angka tampilLabel={false} awalan="Rp" label={`Harga ${b.n} per kg`} ribuan nilai={b.rp} onUbah={(rp) => ubahHarga(b, rp)} />
       </div>
       {b.contoh && (
-        <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 pl-9 text-sm">
           <TandaContoh />
-          <button className="min-h-11 px-2 font-medium text-aksen underline underline-offset-4" aria-label={`Harga ${b.n} sudah sesuai`} onClick={() => ubahHarga(b, b.rp)}>Harga ini sesuai</button>
+          <button className="min-h-11 pl-2 font-medium text-aksen underline underline-offset-4" aria-label={`Harga ${b.n} sudah sesuai`} onClick={() => ubahHarga(b, b.rp)}>Harga ini sesuai</button>
         </div>
       )}
       {b.on && b.max === 0 && <p className="text-sm font-medium text-red">Tidak dipakai: batas bahan ini 0% pada fase yang dipilih.</p>}

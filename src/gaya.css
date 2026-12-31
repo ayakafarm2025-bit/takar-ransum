@@ -4,7 +4,7 @@
 @import '@fontsource/barlow/latin-700.css';
 
 /* Oranye #d8790e diambil dari logo Ayaka Farm. Teks putih di atasnya kurang terbaca, jadi teksnya cokelat tua.
-   kepala: bidang oranye. utama: tombol dan pilihan aktif. aksen: oranye lebih tua untuk teks. red: hanya untuk peringatan. */
+   kepala: bidang hasil hitungan. utama: tombol dan pilihan aktif. aksen: oranye lebih tua untuk teks. red: hanya untuk peringatan. */
 :root {
   color-scheme: light; --bg: #f7f5f2; --field: #fff; --ink: #211a13; --soft: #635a50; --line: #e5e0d9; --tepi: #8c8378;
   --kepala: #d8790e; --di-kepala: #1c1006; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --ok: #1f7a45; --red: #b3261e; --red-muda: #fdf0ee; --tanda: #f3eee6; --di-tanda: #6b4a1f;
@@ -14,9 +14,14 @@
   --kepala: #4a2905; --di-kepala: #fdeedd; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f2a14d; --ok: #63c790; --red: #ff9d90; --red-muda: #33191a; --tanda: #372c1f; --di-tanda: #ecc793;
 }
 
+:root {
+  --segitiga: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5L22 20.5H2zM12 10v5M12 17.8v.1'/%3E%3C/svg%3E");
+  --panah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c8378' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
 @theme inline {
   --color-bg: var(--bg); --color-field: var(--field); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-tepi: var(--tepi);
-  --color-kepala: var(--kepala); --color-di-kepala: var(--di-kepala); --color-aksen: var(--aksen); --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok);
+  --color-kepala: var(--kepala); --color-di-kepala: var(--di-kepala); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok);
   --color-red: var(--red); --color-red-muda: var(--red-muda); --color-tanda: var(--tanda); --color-di-tanda: var(--di-tanda);
   --font-sans: Barlow, system-ui, sans-serif;
 }
@@ -27,6 +32,7 @@
   h1 { font-size: 24px; }
   h2 { font-size: 20px; }
   h3 { font-size: 17px; }
+  select { appearance: none; background-image: var(--panah); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; text-overflow: ellipsis; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
   summary::before { content: ''; flex: none; width: 7px; height: 7px; margin: 0 12px 0 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
@@ -38,9 +44,13 @@
 @utility panel { @apply min-w-0 rounded-xl border border-line bg-field p-4 md:p-6; }
 @utility tombol { @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-tepi bg-field px-4 py-2 text-center font-medium text-ink disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-utama aria-pressed:bg-utama aria-pressed:font-bold aria-pressed:text-di-utama; }
 @utility utama { @apply border-utama bg-utama font-bold text-di-utama; }
-@utility kotak { @apply mt-1 min-h-12 w-full min-w-0 rounded-lg border border-tepi bg-field px-3 py-1.5 text-base font-normal text-ink; }
+@utility kotak { @apply mt-1 min-h-12 w-full min-w-0 rounded-lg border border-tepi bg-field px-3 py-1.5 text-base font-normal text-ink; &:is(select) { padding-right: 38px; } }
 @utility tanda { @apply inline-block rounded bg-tanda px-1.5 text-[13px] leading-5 font-medium text-di-tanda; }
-@utility awas { @apply rounded-lg border border-red bg-red-muda px-3 py-2 font-medium text-ink; }
+@utility pilihan { @apply grid gap-1 rounded-xl border border-line bg-bg p-1 [&>button]:border-transparent [&>button:not([aria-pressed=true])]:bg-transparent; }
+@utility awas {
+  @apply relative rounded-lg bg-red-muda py-2.5 pr-3 pl-10 text-[15px] leading-snug font-medium text-ink;
+  &::before { content: ''; position: absolute; left: 11px; top: 11px; width: 19px; height: 19px; background: var(--red); mask: var(--segitiga) center / contain no-repeat; }
+}
 @utility tautan { @apply inline-flex min-h-11 items-center font-bold text-aksen underline underline-offset-4; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -50,6 +60,11 @@
 @media print {
   #layar, dialog { display: none !important; }
   .lembar-cetak { display: block; color: #000; background: #fff; font-size: 11pt; }
+  .lembar-cetak .kop { display: flex; align-items: center; gap: 10pt; border-bottom: 2px solid #d8790e; padding-bottom: 8pt; margin-bottom: 10pt; }
+  .lembar-cetak .kop svg { width: 30pt; height: 34pt; color: #d8790e; print-color-adjust: exact; }
+  .lembar-cetak h1 { font-size: 17pt; }
+  .lembar-cetak h2 { font-size: 13pt; margin-top: 12pt; }
+  .lembar-cetak th { font-size: 9.5pt; color: #444; }
   .lembar-cetak table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; }
   .lembar-cetak th, .lembar-cetak td { border-bottom: 1px solid #999; padding: 3pt 4pt; text-align: right; }
   .lembar-cetak th:first-child, .lembar-cetak td:first-child { text-align: left; }

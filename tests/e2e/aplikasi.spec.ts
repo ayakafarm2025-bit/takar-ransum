@@ -54,6 +54,20 @@ test('formula bawaan memakai format Indonesia, tanda harga contoh, dan peringata
   await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging')).toHaveCount(0)
 })
 
+test('isi campuran menampilkan persen dan berat yang ikut berubah', async ({ page }) => {
+  await buka(page)
+  const isi = page.getByTestId('komposisi')
+  const jagung = isi.getByRole('row').filter({ hasText: 'Jagung giling' })
+  await expect(jagung).toHaveText('Jagung giling44,81%44,81 kg')
+  await expect(isi.getByRole('row').last()).toHaveText('Total100,00%100,00 kg')
+  await page.getByLabel('Sekali campur (kg)').fill('250')
+  await expect(jagung).toHaveText('Jagung giling44,81%112,03 kg')
+  await expect(isi.getByRole('row').last()).toHaveText('Total100,00%250,00 kg')
+  await page.getByRole('button', { name: 'Bebek pedaging' }).click()
+  await expect(jagung).not.toContainText('44,81%')
+  await expect(isi.getByRole('row').last()).toHaveText('Total100,00%250,00 kg')
+})
+
 test('isian menerima koma dan titik; harga tercatat di riwayat', async ({ page }) => {
   await buka(page, 'bahan')
   const harga = page.getByLabel('Harga Jagung giling per kg')
@@ -220,6 +234,18 @@ test('tanpa internet: terbuka, menghitung, dan menyimpan', async ({ page, contex
   await tab(page, 'Formula')
   await expect(page.getByTestId('formula')).toContainText('Itik saat sinyal mati')
   expect(await page.evaluate(() => document.fonts.check('700 16px Barlow'))).toBe(true)
+})
+
+test('kebijakan privasi terbuka, juga tanpa internet, dan bisa kembali', async ({ page, context }) => {
+  await buka(page, 'lainnya')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('link', { name: 'Kebijakan privasi' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kebijakan privasi Takar Ransum Unggas')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('link', { name: 'Kembali ke aplikasi' }).click()
+  await expect(page.getByRole('heading', { name: 'Lainnya' })).toBeVisible()
 })
 
 test('syarat pemasangan: manifest dan ikon tersedia', async ({ page, request }) => {

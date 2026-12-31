@@ -3,6 +3,7 @@ import { acuanLama, faseUntuk, NN } from '../mesin/data'
 import type { Hasil, Kerja } from '../mesin/hitung'
 import { adaHargaContoh, judul, PERINGATAN_KALSIUM, type BarisBelanja } from '../mesin/ringkas'
 import { catatanTernak } from '../mesin/strain'
+import { Logo } from './Logo'
 import { teksNilai, teksTarget } from './Nutrisi'
 
 const kini = () => tanggal(new Date().toISOString())
@@ -10,8 +11,7 @@ const kini = () => tanggal(new Date().toISOString())
 export function LembarFormula({ kerja, hasil: h, nama }: { kerja: Kerja; hasil: Hasil; nama?: string }) {
   return (
     <>
-      <h1>{nama || 'Formula ransum'}</h1>
-      <p>{judul(kerja)}. Dicetak {kini()} dari Takar Ransum.</p>
+      <div className="kop"><Logo /><div><h1>{nama || 'Formula ransum'}</h1><p>{judul(kerja)}. Dicetak {kini()} dari Takar Ransum, Ayaka Farm.</p></div></div>
       <p className="penting">{h.pesan}</p>
       {h.tinggiKalsium && <p className="penting">PERINGATAN: {PERINGATAN_KALSIUM}</p>}
       <h2>Takaran untuk {nf(h.total, 1)} kg</h2>
@@ -41,8 +41,7 @@ export function LembarFormula({ kerja, hasil: h, nama }: { kerja: Kerja; hasil: 
 export function LembarBelanja({ nama, kg, baris, tinggiKalsium }: { nama: string; kg: number; baris: BarisBelanja[]; tinggiKalsium: boolean }) {
   return (
     <>
-      <h1>Daftar belanja pakan</h1>
-      <p>{nama}. Untuk {nf(kg, 1)} kg pakan. Dicetak {kini()}.</p>
+      <div className="kop"><Logo /><div><h1>Daftar belanja pakan</h1><p>{nama}. Untuk {nf(kg, 1)} kg pakan. Dicetak {kini()} dari Takar Ransum, Ayaka Farm.</p></div></div>
       {tinggiKalsium && <p className="penting">PERINGATAN: {PERINGATAN_KALSIUM}</p>}
       <table>
         <thead><tr><th>Bahan</th><th>Berat</th><th>Perkiraan biaya</th></tr></thead>
