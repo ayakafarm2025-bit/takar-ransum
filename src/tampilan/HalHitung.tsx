@@ -15,7 +15,6 @@ import { Nutrisi } from './Nutrisi'
 
 const LABEL_TARGET = ['Protein min (%)', 'Energi min (kkal/kg)', 'Serat maks (%)', 'Kalsium min (%)', 'Kalsium maks (%)', 'Fosfor tersedia min (%)', 'Lisin min (%)', 'Metionin min (%)']
 
-const PIL = 'kotak mt-0 min-h-11 border-line font-semibold md:w-auto md:max-w-[250px]'
 const TAUT = 'mt-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 self-start pt-1 text-left text-[15px] font-medium text-soft hover:text-ink'
 const Panah = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 
@@ -87,21 +86,9 @@ export function HalHitung() {
             {formula ? <>Formula terbuka: <b className="text-ink">{formula.nama}</b>{meja.kotor ? ' (ada perubahan belum disimpan)' : ''}</> : [T[k.a].n, k.strain].filter(Boolean).join(', ')}
           </p>
         </div>
-        <div className="grid w-full grid-cols-2 gap-2.5 md:flex md:w-auto">
-          <select aria-label="Fase" className={`${PIL} col-span-2 ${minggu ? 'sm:col-span-1' : ''}`} value={lama ? 'lama' : k.f} onChange={(e) => pilihFase(k.a, +e.target.value)}>
-            {lama && <option value="lama">{fase[0]} (acuan lama)</option>}
-            {URUTAN[k.a].map((i) => <option key={i} value={i}>{T[k.a].f[i][0]}</option>)}
-          </select>
-          {minggu && (
-            <select aria-label="Umur per minggu" className={`${PIL} col-span-2 sm:col-span-1`} value={k.minggu ?? 0} onChange={(e) => pilihMinggu(+e.target.value)}>
-              <option value={0}>Semua minggu ({ringkas(baru[2])} gram)</option>
-              {minggu.map(([m, g]) => <option key={m} value={m}>{namaMinggu(m)} ({g} gram)</option>)}
-            </select>
-          )}
-          {(!formula || meja.kotor) && (
-            <button className="tombol utama col-span-2 whitespace-nowrap" onClick={() => (formula ? void simpanPerubahan() : setDialog('simpan'))}>{formula ? 'Simpan perubahan' : 'Simpan formula'}</button>
-          )}
-        </div>
+        {(!formula || meja.kotor) && (
+          <button className="tombol utama w-full whitespace-nowrap md:w-auto" onClick={() => (formula ? void simpanPerubahan() : setDialog('simpan'))}>{formula ? 'Simpan perubahan' : 'Simpan formula'}</button>
+        )}
       </header>
 
       <section aria-label="Hasil hitungan" className="lebar mt-4 grid grid-cols-2 gap-3 md:mt-5 md:grid-cols-3 md:gap-3.5">
@@ -138,9 +125,23 @@ export function HalHitung() {
                 {(Object.keys(T) as JenisTernak[]).map((a) => <option key={a} value={a}>{T[a].n}</option>)}
               </select>
             </label>
-            <Angka ubin label="Jumlah ternak (ekor)" ribuan nilai={k.ekor} onUbah={(ekor) => ubah((x) => ({ ...x, ekor }))} />
+            <Angka ubin className="col-span-2 min-[1100px]:col-span-1" label="Jumlah ternak (ekor)" ribuan nilai={k.ekor} onUbah={(ekor) => ubah((x) => ({ ...x, ekor }))} />
+            <label className="ubin col-span-2">Fase umur
+              <select value={lama ? 'lama' : k.f} onChange={(e) => pilihFase(k.a, +e.target.value)}>
+                {lama && <option value="lama">{fase[0]} (acuan lama)</option>}
+                {URUTAN[k.a].map((i) => <option key={i} value={i}>{T[k.a].f[i][0]}</option>)}
+              </select>
+            </label>
+            {minggu && (
+              <label className="ubin col-span-2">Umur per minggu
+                <select value={k.minggu ?? 0} onChange={(e) => pilihMinggu(+e.target.value)}>
+                  <option value={0}>Semua minggu ({ringkas(baru[2])} gram)</option>
+                  {minggu.map(([m, g]) => <option key={m} value={m}>{namaMinggu(m)} ({g} gram)</option>)}
+                </select>
+              </label>
+            )}
             <Angka ubin className={manual ? 'col-span-2' : ''} label="Makan (gram/ekor/hari)" ribuan nilai={k.gram} onUbah={(gram) => ubah((x) => ({ ...x, gram }))} />
-            {!manual && <Angka ubin className="col-span-2 min-[1100px]:col-span-1" label="Sekali campur (kg)" ribuan nilai={k.batch} onUbah={(batch) => ubah((x) => ({ ...x, batch }))} />}
+            {!manual && <Angka ubin label="Sekali campur (kg)" ribuan nilai={k.batch} onUbah={(batch) => ubah((x) => ({ ...x, batch }))} />}
             <label className="ubin col-span-2">{LABEL_STRAIN[k.a]}
               <select value={k.strainSendiri ? '*' : k.strain ?? ''}
                 onChange={(e) => { const s = e.target.value; ubah((x) => ({ ...x, strain: s === '*' ? '' : s || undefined, strainSendiri: s === '*' || undefined })) }}>
