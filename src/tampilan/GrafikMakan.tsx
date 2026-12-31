@@ -13,7 +13,7 @@ export function GrafikMakan({ a, f, minggu }: { a: JenisTernak; f: number; mingg
         {[1, 2, 3, 4].map((i) => <span key={i} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${i * 25}%` }}><i className="absolute -top-2.5 -left-8 text-xs not-italic text-soft">{(atas * i) / 4}</i></span>)}
         {isi.map((x) => (
           <span key={x.m} className={`relative flex-1 rounded-t-[5px] ${x.aktif ? 'bg-utama' : 'bg-batang'}`} style={{ height: `${(x.g / atas) * 100}%` }}>
-            {x === dipilih && <b className={`absolute bottom-full rounded bg-field px-1 text-[13px] whitespace-nowrap ${x.m > isi.length / 2 ? 'right-0' : 'left-0'}`}>{x.g} gram</b>}
+            {x === dipilih && <b className="absolute right-0 bottom-full z-10 rounded bg-field px-1 text-[13px] whitespace-nowrap">{x.g} gram</b>}
           </span>
         ))}
       </div>
