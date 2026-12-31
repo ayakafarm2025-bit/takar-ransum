@@ -76,7 +76,7 @@ export function HalHitung() {
               {!h.galat && (
                 <dl className="mt-3 grid grid-cols-2 items-end gap-x-5 gap-y-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
                   {[[rupiah(h.rp), 'per kg pakan'], [nf(h.perHari, 1) + ' kg', 'kebutuhan per hari'], [rupiah(h.perHari * h.rp), 'biaya per hari']].map(([n, l], i) => (
-                    <div key={l} className={`flex flex-col-reverse justify-end ${i ? 'border-t border-line pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-5' : 'col-span-2 md:col-span-1'}`}><dt className="mt-1 text-sm text-soft">{l}</dt><dd className={`leading-none font-semibold tracking-[-0.03em] tabular-nums [overflow-wrap:anywhere] ${i ? 'text-xl min-[390px]:text-[23px]' : 'text-[52px] md:text-[60px]'}`}>{n}</dd></div>
+                    <div key={l} className={`flex flex-col-reverse justify-end ${i ? 'border-t border-line pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-5' : 'col-span-2 md:col-span-1'}`}><dt className="mt-1 text-sm text-soft">{l}</dt><dd className={`leading-none font-semibold tracking-[-0.03em] tabular-nums [overflow-wrap:anywhere] ${i ? (n.length > 12 ? 'md:text-xl' : 'text-xl min-[390px]:text-[23px]') : 'text-[52px] md:text-[60px]'}`}>{n}</dd></div>
                   ))}
                 </dl>
               )}
