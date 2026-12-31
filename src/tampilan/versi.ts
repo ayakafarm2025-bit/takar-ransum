@@ -36,3 +36,26 @@ export function pantauVersi(r: ServiceWorkerRegistration) {
     clearInterval(jam)
   }
 }
+
+const DIAM = 5 * 60_000
+/** Kapan layar terakhir disentuh atau diketik. Null berarti belum sama sekali sejak halaman dimuat. */
+let sentuhan: number | null = null
+for (const e of ['pointerdown', 'keydown', 'input']) addEventListener(e, () => { sentuhan = Date.now() }, { capture: true, passive: true })
+
+/**
+ * Aman dimuat ulang tanpa mengganggu: tidak ada dialog terbuka, dan aplikasi baru saja dibuka atau sudah lama tidak disentuh.
+ * Isi halaman Hitung tersimpan di setiap ketikan. Halaman lain bisa punya isian sementara, jadi di sana `adaIsian` menahannya.
+ */
+export function amanDiperbarui(adaIsian: boolean): boolean {
+  if (document.querySelector('dialog[open]')) return false
+  return sentuhan === null || (!adaIsian && Date.now() - sentuhan > DIAM)
+}
+
+/** Pasang versi baru begitu aman. */
+export function pasangSaatAman(adaIsian: boolean, pasang: () => void) {
+  const coba = () => { if (amanDiperbarui(adaIsian)) pasang() }
+  coba()
+  document.addEventListener('visibilitychange', coba)
+  const jam = setInterval(coba, 30_000)
+  return () => { document.removeEventListener('visibilitychange', coba); clearInterval(jam) }
+}
