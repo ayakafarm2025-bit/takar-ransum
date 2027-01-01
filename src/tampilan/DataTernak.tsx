@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { nf, ringkas } from '../lib/format'
 import { B0, FASE_AWAL, faseUntuk, namaMinggu, T, URUTAN, VERSI_ACUAN, type JenisTernak } from '../mesin/data'
+import { ubahCampuran } from '../mesin/hitung'
 import { keteranganStrain, LABEL_STRAIN, STRAIN } from '../mesin/strain'
 import { Angka, Ikon, Petak, Utuh } from './Dasar'
 import { useAplikasi } from './konteks'
@@ -86,9 +87,7 @@ export function DataTernak({ minggu, lama }: { minggu?: [number, number][]; lama
       <div className="grid grid-cols-2 gap-px bg-line">
         <Angka petak={GAMBAR.ayam} label="Jumlah ternak (ekor)" ribuan nilai={k.ekor} onUbah={(ekor) => ubah((x) => ({ ...x, ekor }))} />
         <Angka petak={GAMBAR.mangkuk} label="Makan per ekor (gram/hari)" ribuan nilai={k.gram} onUbah={(gram) => ubah((x) => ({ ...x, gram }))} />
-        {k.mode === 'manual'
-          ? <div className="petak"><Petak gambar={GAMBAR.ember} nama="Sekali campur">{nf(h.total, 2)}<i>kg</i></Petak></div>
-          : <Angka petak={GAMBAR.ember} label="Sekali campur (kg)" ribuan nilai={k.batch} onUbah={(batch) => ubah((x) => ({ ...x, batch }))} />}
+        <Angka petak={GAMBAR.ember} label="Sekali campur (kg)" ribuan nilai={k.mode === 'manual' ? h.total : k.batch} onUbah={(batch) => ubah((x) => ubahCampuran(x, batch))} />
         <div className="petak" data-testid="total-makan"><Petak gambar={GAMBAR.karung} nama="Total makan per hari"><span className="text-aksen">{nf(h.perHari, 1)}</span> <i>kg</i></Petak></div>
       </div>
       {ket && <p className="border-t border-line px-4 py-2.5 text-sm text-soft md:px-5 empat:col-span-2">{ket}</p>}
