@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { acuanLama, B0, bahanAwal, belumTerverifikasi, FASE_AWAL, faseUntuk, LAMA, MINGGU, MINGGU_AKHIR, NK, NN, STARTER_KUB1, T, tinggiKalsium, URUTAN, type Bahan, type JenisTernak, lengkapi, makanAcuan, makanLama } from '../../src/mesin/data'
-import { calc, cekBatas, check, hitung, kerjaAwal, solve } from '../../src/mesin/hitung'
+import { calc, cekBatas, check, hitung, kerjaAwal, solve, ubahCampuran } from '../../src/mesin/hitung'
 import { judul } from '../../src/mesin/ringkas'
 import { tampil1, v1 } from './v1'
 
@@ -143,6 +143,21 @@ describe('atur sendiri', () => {
   })
   it('kelebihan disebut berlebih', () =>
     expect(hitung({ ...k, mode: 'manual', kg: { jagung: 60, kapur: 40 } }).pesan).toContain('Berlebih: kalsium'))
+  it('mengganti berat sekali campur mengalikan semua kg, perbandingannya tetap', () => {
+    const awal = { ...k, mode: 'manual' as const, kg: { jagung: 45.08, sbm: 21, met: 0.05 } }
+    // Seperti mengetik "250" huruf demi huruf, setelah kotaknya dikosongkan
+    const jadi = [0, 2, 25, 250].reduce(ubahCampuran, awal)
+    const a = hitung(awal)
+    const b = hitung(jadi)
+    expect(b.total).toBeCloseTo(250, 9)
+    expect(jadi.batch).toBe(250)
+    b.pct.forEach((p, i) => expect(p).toBeCloseTo(a.pct[i], 9))
+    expect(b.rp).toBeCloseTo(a.rp, 6)
+    expect(ubahCampuran(awal, 0)).toBe(awal)
+    const kosong = { ...k, mode: 'manual' as const }
+    expect(ubahCampuran(kosong, 100)).toBe(kosong)
+    expect(ubahCampuran(k, 300)).toEqual({ ...k, batch: 300 })
+  })
 })
 
 it('formula lama tetap menyebut umur dan sumber lama, termasuk bila targetnya pernah diubah', () => {

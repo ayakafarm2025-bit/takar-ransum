@@ -195,10 +195,20 @@ export const kerjaAwal = (b: Bahan[], a: JenisTernak = 'petelur', f = 2): Kerja 
   a, f, ekor: 500, gram: T[a].f[f][2], batch: 100, t: [...T[a].f[f][1]], b, mode: 'auto', kg: {}, acuan: VERSI_ACUAN,
 })
 
+const kgDipakai = (k: Kerja) => k.b.filter((b) => b.on).map((b) => k.kg[b.id] || 0)
+
+/** Mengganti berat sekali campur. Pada takaran sendiri semua kg dikalikan, jadi perbandingan bahannya tetap. */
+export function ubahCampuran(k: Kerja, batch: number): Kerja {
+  if (k.mode === 'auto') return { ...k, batch }
+  const kali = batch / jumlah(kgDipakai(k))
+  // Kotak yang sedang dikosongkan terbaca 0 dan tidak boleh menghapus takaran
+  return kali > 0 && Number.isFinite(kali) ? { ...k, batch, kg: Object.fromEntries(Object.entries(k.kg).map(([id, x]) => [id, x * kali])) } : k
+}
+
 export function hitung(k: Kerja, f: (x: number) => string = String): Hasil {
   const on = k.b.filter((b) => b.on)
   const manual = k.mode === 'manual'
-  const kg = on.map((b) => k.kg[b.id] || 0)
+  const kg = kgDipakai(k)
   const total = manual ? jumlah(kg) : k.batch || 100
   let galat: string | null
   let pct: number[] = on.map(() => 0)
