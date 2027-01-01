@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type ReactNode } from 'react'
 import { nf, ringkas, rupiah } from '../lib/format'
-import { acuanLama, B0, FASE_AWAL, faseUntuk, MINGGU, MINGGU_AKHIR, makanAcuan, makanLama, namaMinggu, NN, SUMBER_MAKAN, T, URUTAN, VERSI_ACUAN, type JenisTernak } from '../mesin/data'
+import { acuanLama, faseUntuk, MINGGU, MINGGU_AKHIR, makanAcuan, makanLama, namaMinggu, NN, SUMBER_MAKAN, T, VERSI_ACUAN } from '../mesin/data'
 import { adaHargaContoh, judul, LARANGAN_KALSIUM, teksFormula } from '../mesin/ringkas'
-import { catatanTernak, keteranganStrain, LABEL_STRAIN, STRAIN } from '../mesin/strain'
+import { catatanTernak } from '../mesin/strain'
 import { db, mejaAwal, tambahFormula } from '../simpan/db'
-import { Angka, Ikon, Nama, Pilih, TandaRagu, Utuh, Yakin } from './Dasar'
+import { Angka, Ikon, Nama, TandaRagu, Utuh, Yakin } from './Dasar'
+import { DataTernak } from './DataTernak'
 import { GrafikMakan } from './GrafikMakan'
 import { Komposisi } from './Komposisi'
 import { useAplikasi } from './konteks'
@@ -56,17 +57,6 @@ export function HalHitung() {
   const nolHarga = h.on.filter((b) => !(b.rp > 0))
   const beda = k.b.filter((b) => b.on && hargaBaru[b.id] !== undefined && hargaBaru[b.id] !== b.rp)
 
-  // Seperti versi 1: ganti fase mengembalikan target, jumlah makan, dan batas bawaan
-  const pilihFase = (a: JenisTernak, f: number) => ubah((x) => {
-    const p = T[a].f[f]
-    return {
-      ...x, a, f, t: [...p[1]], gram: p[2], mode: 'auto', kg: {}, acuan: VERSI_ACUAN, minggu: undefined,
-      ...(a === x.a ? {} : { strain: undefined, strainSendiri: undefined }),
-      b: x.b.map((b) => { const o = B0.find((y) => y[0] === b.id); return o ? { ...b, max: o[4][p[3]] } : b }),
-    }
-  })
-  // Nutrisi sama di seluruh fase, jadi memilih minggu hanya mengganti jumlah makan
-  const pilihMinggu = (m: number) => ubah((x) => ({ ...x, minggu: m || undefined, gram: minggu?.find(([y]) => y === m)?.[1] ?? baru[2] }))
   const keManual = () => ubah((x) => ({ ...x, mode: 'manual', kg: Object.fromEntries(h.on.map((b, i) => [b.id, +((h.pct[i] * h.total) / 100).toFixed(4)])) }))
   const simpanPerubahan = async () => {
     try {
@@ -103,49 +93,16 @@ export function HalHitung() {
       </header>
 
       <div className="lebar mt-4 grid gap-3">
-        <section className="panel overflow-hidden p-0! [&>p]:border-t [&>p]:border-line [&>p]:px-4 [&>p]:py-2.5 [&>p]:text-sm [&>p]:text-soft md:[&>p]:px-5">
-          <div className="flex items-center justify-between gap-3 px-3.5 py-3 md:px-5"><h2 className="text-[17px]">Data ternak</h2><span className="text-[13px] text-soft">Tekan untuk mengubah</span></div>
-          <div className="grid grid-cols-2 gap-px border-t border-line bg-line min-[1100px]:grid-cols-[1fr_1fr_1.3fr_1.1fr]">
-            <Pilih label="Jenis unggas" teks={T[k.a].n} nilai={k.a} onUbah={(a) => pilihFase(a as JenisTernak, FASE_AWAL[a as JenisTernak])}>
-              {(Object.keys(T) as JenisTernak[]).map((a) => <option key={a} value={a}>{T[a].n}</option>)}
-            </Pilih>
-            <Pilih label={LABEL_STRAIN[k.a]} teks={k.strain || 'Belum dipilih'} nilai={k.strainSendiri ? '*' : k.strain ?? ''}
-              onUbah={(s) => ubah((x) => ({ ...x, strain: s === '*' ? '' : s || undefined, strainSendiri: s === '*' || undefined }))}
-              tulis={k.strainSendiri && <input aria-label="Tulis nama jenisnya" placeholder="Tulis namanya" className="pr-14!" maxLength={40} value={k.strain ?? ''} onChange={(e) => { const strain = e.target.value; ubah((x) => ({ ...x, strain })) }} />}>
-              <option value="">Belum dipilih atau campuran</option>
-              {STRAIN[k.a].map(([kelompok, isi]) => (
-                <optgroup key={kelompok} label={kelompok}>{isi.map((s) => <option key={s.n} value={s.n}>{s.n}</option>)}</optgroup>
-              ))}
-              <option value="*">Lainnya, tulis sendiri</option>
-            </Pilih>
-            <Pilih label="Fase umur" className={minggu ? '' : 'col-span-2'} teks={fase[0]} nilai={lama ? 'lama' : k.f} onUbah={(f) => pilihFase(k.a, +f)}>
-              {lama && <option value="lama">{fase[0]} (acuan lama)</option>}
-              {URUTAN[k.a].map((i) => <option key={i} value={i}>{T[k.a].f[i][0]}</option>)}
-            </Pilih>
-            {minggu && (
-              <Pilih label="Umur per minggu" teks={k.minggu ? namaMinggu(k.minggu) : 'Semua minggu'} nilai={k.minggu ?? 0} onUbah={(m) => pilihMinggu(+m)}>
-                <option value={0}>Semua minggu ({ringkas(baru[2])} gram)</option>
-                {minggu.map(([m, g]) => <option key={m} value={m}>{namaMinggu(m)} ({g} gram)</option>)}
-              </Pilih>
-            )}
-            <Angka petak label="Jumlah ternak (ekor)" ribuan nilai={k.ekor} onUbah={(ekor) => ubah((x) => ({ ...x, ekor }))} />
-            <Angka petak label="Makan per ekor (gram/hari)" ribuan nilai={k.gram} onUbah={(gram) => ubah((x) => ({ ...x, gram }))} />
-            {manual
-              ? <div className="petak"><span>Sekali campur</span><span className="isi">{nf(h.total, 2)}<i>kg<span className="hidden md:inline">, dari takaran</span></i></span></div>
-              : <Angka petak label="Sekali campur (kg)" ribuan nilai={k.batch} onUbah={(batch) => ubah((x) => ({ ...x, batch }))} />}
-            <div className="petak bg-isian" data-testid="total-makan"><span>Total makan per hari</span><span className="isi">{nf(h.perHari, 1)} kg</span></div>
-          </div>
-          {keteranganStrain(k.a, k.strain) && <p>{keteranganStrain(k.a, k.strain)}</p>}
-        </section>
+        <DataTernak minggu={minggu} lama={lama} />
 
-        <div className={`panel grid divide-y divide-line p-0! min-[1100px]:auto-cols-fr min-[1100px]:grid-flow-col min-[1100px]:divide-x min-[1100px]:divide-y-0 ${h.memenuhi && !ragu && !h.tinggiKalsium ? 'sr-only' : ''}`}>
+        <div className={`panel grid divide-y divide-line p-0! empat:auto-cols-fr empat:grid-flow-col empat:divide-x empat:divide-y-0 ${h.memenuhi && !ragu && !h.tinggiKalsium ? 'sr-only' : ''}`}>
           <div role="status" data-testid="status" className={h.memenuhi && !ragu ? 'sr-only' : 'grid'}>
             <Kabar {...(h.memenuhi ? { gambar: GAMBAR.centang, warna: 'bg-isian text-ok' } : { gambar: GAMBAR.awas, warna: 'bg-red-muda text-red' })}><b>{h.pesan.slice(0, akhirKalimat)}</b>{h.pesan.slice(akhirKalimat)}{h.memenuhi && ragu && ' Sebagian target adalah acuan umum dan belum terverifikasi.'}</Kabar>
           </div>
           {h.tinggiKalsium && <Kabar gambar={GAMBAR.awas} warna="bg-tanda text-aksen"><b>Tinggi kalsium.</b> {LARANGAN_KALSIUM}</Kabar>}
         </div>
 
-        <div className="grid gap-3 min-[1100px]:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+        <div className="grid gap-3 empat:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           <section aria-label="Hasil hitungan" className="panel flex flex-col pb-1!">
             <h2 className="text-[17px]">Hasil hitungan</h2>
             <ul className="mt-1 flex flex-1 flex-col">

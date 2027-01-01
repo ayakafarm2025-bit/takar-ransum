@@ -264,10 +264,11 @@ test('di tablet data ternak ada di atas hasil, dan keduanya muat satu layar', as
   expect(data.y + data.height).toBeLessThan(kotak.y)
   expect(kotak.y + kotak.height).toBeLessThanOrEqual(755)
   // Tulisan di dalam petak tidak boleh terpotong di ukuran mana pun, juga untuk nama terpanjang
-  const terpotong = () => page.locator('.petak .isi').evaluateAll((x) => x.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => e.textContent))
-  for (const jenis of ['Ayam kampung', 'Ayam petelur', 'Bebek pedaging']) {
+  const terpotong = () => page.locator(':is(.petak, .butir) .isi').evaluateAll((x) => x.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => e.textContent))
+  await page.getByLabel('Jumlah ternak (ekor)').fill('125000')
+  for (const [jenis, fase] of [['Ayam kampung', 'Starter, 0–4 minggu'], ['Ayam kampung', 'Bertelur, di atas 20 minggu'], ['Ayam petelur', 'Setelah puncak, di atas 50 minggu'], ['Bebek pedaging', 'Penggemukan, di atas 30 hari']]) {
     await page.getByLabel('Jenis unggas').selectOption({ label: jenis })
-    if (jenis === 'Ayam petelur') await page.getByLabel('Fase umur').selectOption({ label: 'Setelah puncak, di atas 50 minggu' })
+    await page.getByLabel('Fase umur').selectOption({ label: fase })
     for (const width of [360, 768, 941, 1100, 1198]) {
       await page.setViewportSize({ width, height: 755 })
       await periksaTataLetak(page)
@@ -353,6 +354,7 @@ test('strain bisa dipilih atau ditulis sendiri, tersimpan, dan tidak mengubah an
   await page.getByLabel('Tulis nama jenisnya').pressSequentially('Kedu Hitam')
   await periksaTataLetak(page)
   await page.getByLabel('Fase').selectOption('0')
+  await page.waitForTimeout(300) // beri waktu penulisan ke IndexedDB selesai
   await page.reload()
   await expect(page.getByLabel('Tulis nama jenisnya')).toHaveValue('Kedu Hitam')
   await simpan(page, 'Kandang C')

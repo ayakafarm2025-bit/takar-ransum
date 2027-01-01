@@ -11,6 +11,11 @@ const PENSIL = 'M4.5 19.5l1-4.2L16 4.8l3.2 3.2L8.7 18.5z'
 /** Menulis teks tanpa memutus "ke-25" atau "KUB-2" di ujung baris. */
 export const Utuh = ({ children }: { children: string | null }) => (children ?? '').split(/(\S+-\d+)/).map((x, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{x}</span> : x))
 
+/** Isi satu petak angka: gambar, nama, lalu angka besar. */
+export const Petak = ({ gambar, nama, children }: { gambar: string; nama: string; children: ReactNode }) => (
+  <><span className="lencana"><Ikon d={gambar} u={20} /></span><span>{nama}</span><span className="isi">{children}</span></>
+)
+
 interface AngkaProps {
   nilai: number; onUbah: (x: number) => void; label: string
   /** Tampilkan label di atas kotak. Bila tidak, label hanya dibacakan. */
@@ -20,11 +25,11 @@ interface AngkaProps {
   className?: string
   /** Tulisan kecil di dalam kotak, sebelum angka */
   awalan?: string
-  /** Petak di dasbor. Label berbentuk "nama (satuan)", satuannya ditulis di belakang angka. */
-  petak?: boolean
+  /** Gambar untuk petak di dasbor. Label berbentuk "nama (satuan)", satuannya ditulis di belakang angka. */
+  petak?: string
 }
 /** Kotak angka yang menerima koma maupun titik desimal. */
-export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false, className = '', awalan, petak = false }: AngkaProps) {
+export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false, className = '', awalan, petak }: AngkaProps) {
   const [ketik, setKetik] = useState<string | null>(null)
   const id = useId()
   const salah = ketik !== null && bacaAngka(ketik, ribuan) === null
@@ -48,8 +53,7 @@ export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false
     // Salinan angka yang tidak terlihat menjaga satuan tetap tepat di belakang angka
     return (
       <label className={`petak ${className}`}>
-        <span>{nama}</span>
-        <span className="isi"><span className="invisible whitespace-pre">{teks}</span>{salah ? <i id={id + 's'} className="text-red">Isi dengan angka.</i> : <i>{satuan}</i>}<Ikon d={PENSIL} u={15} t={2} className="ml-auto text-soft" /></span>
+        <Petak gambar={petak} nama={nama}><span className="invisible whitespace-pre">{teks}</span>{salah ? <i id={id + 's'} className="text-red">Isi dengan angka.</i> : <i>{satuan}</i>}<Ikon d={PENSIL} u={15} t={2} className="absolute top-3.5 right-3.5 text-soft min-[72.5rem]:static min-[72.5rem]:ml-auto" /></Petak>
         {isian}
       </label>
     )
@@ -63,19 +67,6 @@ export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false
     </div>
   )
 }
-
-/**
- * Petak pilihan di dasbor. Nilainya ditulis sendiri supaya tidak terpotong, daftarnya tetap bawaan perangkat.
- * `tulis`: isian bebas pengganti nilai; daftar pilihan lalu hanya terbuka dari panahnya.
- */
-export const Pilih = ({ label, teks, nilai, onUbah, tulis, className = '', children }: { label: string; teks: string; nilai: string | number; onUbah: (x: string) => void; tulis?: ReactNode; className?: string; children: ReactNode }) => (
-  <div className={`petak ${className}`}>
-    <span aria-hidden="true">{label}</span>
-    <span aria-hidden="true" className="isi"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{!tulis && <Utuh>{teks}</Utuh>}</span><Ikon d="M6 9.5l6 6 6-6" u={16} t={2.2} className="text-soft" /></span>
-    {tulis}
-    <select aria-label={label} className={tulis ? 'left-auto! w-14!' : ''} value={nilai} onChange={(e) => onUbah(e.target.value)}>{children}</select>
-  </div>
-)
 
 export function Dialog({ judul, onTutup, children }: { judul: string; onTutup: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
