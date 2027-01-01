@@ -95,8 +95,8 @@ export function HalHitung() {
               : [[T[k.a].n, k.strain].filter(Boolean).join(' '), fase[0].split(', ')[0], k.minggu ? namaMinggu(k.minggu) : fase[0].split(', ')[1]].join(' · ')}
           </p>
         </div>
-        <button className="tombol gap-2 px-3 text-[15px]" aria-label="Salin untuk WhatsApp" disabled={!!h.galat} onClick={() => bagikanTeks(teksFormula(k, h, formula?.nama))}><Ikon d={GAMBAR.salin} /><span className="hidden md:inline">Salin</span></button>
-        <button className="tombol gap-2 px-3 text-[15px]" aria-label="Cetak atau PDF" disabled={!!h.galat} onClick={() => cetak(<LembarFormula kerja={k} hasil={h} nama={formula?.nama} />, formula?.nama ?? judul(k))}><Ikon d={GAMBAR.cetak} /><span className="hidden md:inline">Cetak</span></button>
+        <button className="tombol gap-2 px-3 text-[15px]" aria-label="Salin untuk WhatsApp" disabled={!!h.galat} onClick={() => bagikanTeks(teksFormula(k, h, formula?.nama))}><Ikon d={GAMBAR.salin} /><span className="hidden lg:inline">Salin</span></button>
+        <button className="tombol gap-2 px-3 text-[15px]" aria-label="Cetak atau PDF" disabled={!!h.galat} onClick={() => cetak(<LembarFormula kerja={k} hasil={h} nama={formula?.nama} />, formula?.nama ?? judul(k))}><Ikon d={GAMBAR.cetak} /><span className="hidden lg:inline">Cetak</span></button>
         {(!formula || meja.kotor) && (
           <button className="tombol utama w-full gap-2 text-[15px] whitespace-nowrap md:w-auto" onClick={() => (formula ? void simpanPerubahan() : setDialog('simpan'))}><Ikon d={GAMBAR.simpan} />{formula ? 'Simpan perubahan' : 'Simpan formula'}</button>
         )}
@@ -145,11 +145,11 @@ export function HalHitung() {
           {h.tinggiKalsium && <Kabar gambar={GAMBAR.awas} warna="bg-tanda text-aksen"><b>Tinggi kalsium.</b> {LARANGAN_KALSIUM}</Kabar>}
         </div>
 
-        <div className="grid gap-3 dua:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+        <div className="grid gap-3 min-[1100px]:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           <section aria-label="Hasil hitungan" className="panel flex flex-col pb-1!">
             <h2 className="text-[17px]">Hasil hitungan</h2>
             <ul className="mt-1 flex flex-1 flex-col">
-              <Angkanya gambar={GAMBAR.dompet} nama="Biaya pakan" nilai={h.galat ? '–' : rupiah(h.rp)} satuan="/kg" ke="#/bahan" ket={contoh ? 'Masih harga contoh' : 'Memakai harga Anda'} titik={contoh ? 'bg-aksen' : undefined} />
+              <Angkanya gambar={GAMBAR.dompet} nama="Biaya pakan" nilai={h.galat ? '–' : rupiah(h.rp)} satuan="/kg" ke="#/bahan" ket={h.galat ? 'Belum bisa dihitung' : contoh ? 'Masih harga contoh' : 'Memakai harga Anda'} titik={contoh ? 'bg-aksen' : undefined} />
               <Angkanya gambar={GAMBAR.karung} nama="Kebutuhan pakan" nilai={nf(h.perHari, 1)} satuan="kg/hari" ke="#/belanja" ket={`${nf(k.ekor)} ekor × ${ringkas(k.gram)} gram`} />
               <Angkanya gambar={GAMBAR.kalender} nama="Biaya harian" nilai={h.galat ? '–' : rupiah(h.perHari * h.rp)} ke="#/belanja" ket={h.galat ? 'untuk semua ternak' : `${rupiah((k.gram / 1000) * h.rp)} per ekor`} />
               <Angkanya gambar={GAMBAR.sasaran} nama="Target nutrisi" nilai={h.galat ? '–' : String(h.nutrisi.length - gagal.length)} satuan={`dari ${h.nutrisi.length}`} ke={() => document.getElementById('nutrisi')?.scrollIntoView({ block: 'start' })}
@@ -158,7 +158,7 @@ export function HalHitung() {
           </section>
           <section className="panel flex flex-col">
             <h2 className="text-[17px]">{minggu ? 'Jumlah makan per minggu' : 'Isi campuran'}</h2>
-            <p className="text-sm text-soft">{minggu ? 'gram per ekor per hari' : `untuk ${nf(h.total, 2)} kg`}</p>
+            <p className="text-sm text-soft">{minggu ? 'gram per ekor per hari' : h.galat ? 'Belum bisa dihitung' : `untuk ${nf(h.total, 2)} kg`}</p>
             {minggu ? <GrafikMakan a={k.a} f={k.f} minggu={k.minggu} /> : !h.galat && <div className="mt-3"><Komposisi hasil={h} /></div>}
             <p className="mt-3 text-[13px] text-balance text-soft empty:hidden">
               {minggu && <>{k.minggu && (k.minggu === MINGGU_AKHIR ? `Umur ${k.minggu * 7 - 6} hari ke atas. ` : `Umur ${k.minggu * 7 - 6}–${k.minggu * 7} hari. `)}Target nutrisi sama selama fase ini. Sumber: {SUMBER_MAKAN}</>}
