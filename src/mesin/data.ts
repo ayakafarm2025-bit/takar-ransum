@@ -85,7 +85,7 @@ export const makanAcuan = (k: { a: JenisTernak; f: number; minggu?: number }): n
 export const makanLama = (k: { a: JenisTernak; f: number; minggu?: number; gram: number }): boolean =>
   k.a === 'kub' && k.gram !== makanAcuan(k) && k.gram === (k.minggu ? MAKAN_LAMA.minggu[k.minggu - 1] : MAKAN_LAMA.fase[k.f])
 export const SUMBER_MAKAN = 'tabel Acuan Pakan UPBS, BRMP Unggas dan Aneka Ternak (2026).'
-export const namaMinggu = (m: number) => (m === MINGGU_AKHIR ? `Minggu ke-${m} dan seterusnya` : `Minggu ke-${m}`)
+export const namaMinggu = (m: number) => `Minggu ke-${m}${m === MINGGU_AKHIR ? ' ke atas' : ''}`
 
 /** Versi acuan yang dicatat di formula. Formula tanpa catatan ini berasal dari acuan lama. */
 export const VERSI_ACUAN = 3

@@ -38,7 +38,7 @@ const Garis = ({ n }: { n: NilaiNutrisi }) => (
 )
 
 const KET = { cukup: 'Cukup', kurang: 'Kurang', berlebih: 'Berlebih' }
-const KOTAK = 'min-w-0 rounded-2xl border px-3 py-3 min-[1100px]:px-3.5'
+const KOTAK = 'min-w-0 rounded-2xl border px-3 py-3 empat:px-3.5'
 const NAMA = 'text-sm leading-tight font-medium text-soft'
 const NILAI = 'mt-1.5 text-2xl leading-tight font-bold tracking-tight'
 
@@ -50,14 +50,14 @@ export function Nutrisi({ hasil }: { hasil: Hasil }) {
     <ul className="mt-3.5 grid grid-cols-2 gap-2.5 dua:grid-cols-4">
       {semua.map((n) => (
         <li key={n.k} className={`${KOTAK} ${n.ok ? 'border-line bg-isian' : 'border-red bg-red-muda'}`}>
-          <div className={`${NAMA} flex justify-between gap-2`}><span>{NN[n.k][0]}</span><Ikon ket={n.ket} className="-mt-px hidden size-[18px] min-[1100px]:block" /></div>
+          <div className={`${NAMA} flex justify-between gap-2`}><span>{NN[n.k][0]}</span><Ikon ket={n.ket} className="-mt-px hidden size-[18px] empat:block" /></div>
           <p className={NILAI}>{teksNilai(n)}<span className="text-sm font-medium tracking-normal text-soft">{n.k === 'em' && ' '}{NN[n.k][1]}</span></p>
           <Garis n={n} />
-          <p className="flex flex-col gap-x-2 text-[13.5px] leading-snug min-[1100px]:flex-row min-[1100px]:flex-wrap min-[1100px]:justify-between">
+          <p className="flex flex-col gap-x-2 text-[13.5px] leading-snug empat:flex-row empat:flex-wrap empat:justify-between">
             <span className="text-soft">{n.lo && !n.hi ? 'min ' + nf(n.lo, desimal(n.k)) : teksTarget(n)}</span>
-            <b className="mt-0.5 flex gap-1 font-semibold min-[1100px]:mt-0"><Ikon ket={n.ket} className="mt-px size-4 min-[1100px]:hidden" />{KET[n.ket]} {teksSelisih(n)}</b>
+            <b className="mt-0.5 flex gap-1 font-semibold empat:mt-0"><Ikon ket={n.ket} className="mt-px size-4 empat:hidden" />{KET[n.ket]} {teksSelisih(n)}</b>
           </p>
-          {n.belumVerifikasi && <p className="mt-1.5 leading-none [&>span]:px-1.5 [&>span]:text-xs [&>span]:leading-5 [&>span]:whitespace-nowrap min-[1100px]:[&>span]:px-2 min-[1100px]:[&>span]:text-[13px]"><TandaRagu /></p>}
+          {n.belumVerifikasi && <p className="mt-1.5 leading-none [&>span]:px-1.5 [&>span]:text-xs [&>span]:leading-5 [&>span]:whitespace-nowrap empat:[&>span]:px-2 empat:[&>span]:text-[13px]"><TandaRagu /></p>}
         </li>
       ))}
       <li className={`${KOTAK} border-line`} data-testid="ringkasan-nutrisi">

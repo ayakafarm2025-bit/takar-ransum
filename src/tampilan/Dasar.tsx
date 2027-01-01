@@ -2,6 +2,20 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { bacaAngka, tulisAngka } from '../lib/format'
 import { Logo } from './Logo'
 
+/** Ikon garis dalam bidang 24×24. Warnanya mengikuti teks. */
+export const Ikon = ({ d, u = 18, t = 1.8, className = '' }: { d: string; u?: number; t?: number; className?: string }) => (
+  <svg width={u} height={u} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={t} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true"><path d={d} /></svg>
+)
+const PENSIL = 'M4.5 19.5l1-4.2L16 4.8l3.2 3.2L8.7 18.5z'
+
+/** Menulis teks tanpa memutus "ke-25" atau "KUB-2" di ujung baris. */
+export const Utuh = ({ children }: { children: string | null }) => (children ?? '').split(/(\S+-\d+)/).map((x, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{x}</span> : x))
+
+/** Isi satu petak angka: gambar, nama, lalu angka besar. */
+export const Petak = ({ gambar, nama, children }: { gambar: string; nama: string; children: ReactNode }) => (
+  <><span className="lencana"><Ikon d={gambar} u={20} /></span><span>{nama}</span><span className="isi">{children}</span></>
+)
+
 interface AngkaProps {
   nilai: number; onUbah: (x: number) => void; label: string
   /** Tampilkan label di atas kotak. Bila tidak, label hanya dibacakan. */
@@ -11,30 +25,44 @@ interface AngkaProps {
   className?: string
   /** Tulisan kecil di dalam kotak, sebelum angka */
   awalan?: string
-  /** Kotak besar di dasbor, dengan label di dalamnya */
-  ubin?: boolean
+  /** Gambar untuk petak di dasbor. Label berbentuk "nama (satuan)", satuannya ditulis di belakang angka. */
+  petak?: string
 }
 /** Kotak angka yang menerima koma maupun titik desimal. */
-export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false, className = '', awalan, ubin = false }: AngkaProps) {
+export function Angka({ nilai, onUbah, label, tampilLabel = true, ribuan = false, className = '', awalan, petak }: AngkaProps) {
   const [ketik, setKetik] = useState<string | null>(null)
   const id = useId()
   const salah = ketik !== null && bacaAngka(ketik, ribuan) === null
+  const teks = ketik ?? tulisAngka(nilai, ribuan)
+  const isian = (
+    <input
+      id={id} className={petak ? '' : `kotak ${tampilLabel ? '' : 'mt-0 text-right'} ${salah ? 'border-red' : ''}`} type="text" inputMode="decimal" autoComplete="off"
+      aria-label={tampilLabel && !petak ? undefined : label} aria-invalid={salah} aria-describedby={salah ? id + 's' : undefined}
+      value={teks}
+      onFocus={(e) => { setKetik(tulisAngka(nilai, ribuan)); e.target.select() }}
+      onBlur={() => setKetik(null)}
+      onChange={(e) => {
+        setKetik(e.target.value)
+        const x = bacaAngka(e.target.value, ribuan)
+        if (x !== null) onUbah(x)
+      }}
+    />
+  )
+  if (petak) {
+    const [nama, satuan] = label.slice(0, -1).split(' (')
+    // Salinan angka yang tidak terlihat menjaga satuan tetap tepat di belakang angka
+    return (
+      <label className={`petak ${className}`}>
+        <Petak gambar={petak} nama={nama}><span className="invisible whitespace-pre">{teks}</span>{salah ? <i id={id + 's'} className="text-red">Isi dengan angka.</i> : <i>{satuan}</i>}<Ikon d={PENSIL} u={15} t={2} className="absolute top-3.5 right-3.5 text-soft min-[72.5rem]:static min-[72.5rem]:ml-auto" /></Petak>
+        {isian}
+      </label>
+    )
+  }
   return (
-    <div className={`${ubin ? 'ubin' : 'relative min-w-0'} ${className}`}>
+    <div className={`relative min-w-0 ${className}`}>
       {awalan && <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 text-soft">{awalan}</span>}
-      {tampilLabel && <label htmlFor={id} className={ubin ? 'block' : 'block text-sm font-medium'}>{label}</label>}
-      <input
-        id={id} className={ubin ? '' : `kotak ${tampilLabel ? '' : 'mt-0 text-right'} ${salah ? 'border-red' : ''}`} type="text" inputMode="decimal" autoComplete="off"
-        aria-label={tampilLabel ? undefined : label} aria-invalid={salah} aria-describedby={salah ? id + 's' : undefined}
-        value={ketik ?? tulisAngka(nilai, ribuan)}
-        onFocus={(e) => { setKetik(tulisAngka(nilai, ribuan)); e.target.select() }}
-        onBlur={() => setKetik(null)}
-        onChange={(e) => {
-          setKetik(e.target.value)
-          const x = bacaAngka(e.target.value, ribuan)
-          if (x !== null) onUbah(x)
-        }}
-      />
+      {tampilLabel && <label htmlFor={id} className="block text-sm font-medium">{label}</label>}
+      {isian}
       {salah && <span id={id + 's'} className="block text-sm text-red">Isi dengan angka.</span>}
     </div>
   )
@@ -102,8 +130,4 @@ export const Judul = ({ children, kembali }: { children: ReactNode; kembali?: ()
 /** Kepala halaman utama dan menu samping: lambang dan nama. */
 export const Merek = ({ children }: { children: ReactNode }) => (
   <><Logo className="h-10 w-[35px] shrink-0 text-merek" /><div className="min-w-0">{children}</div></>
-)
-/** Tanda centang untuk keadaan yang sudah baik */
-export const Centang = () => (
-  <svg className="mt-px shrink-0" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" className="fill-ok" /><path d="M7.5 12.5l3 3 6-6.5" className="stroke-field" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
 )
