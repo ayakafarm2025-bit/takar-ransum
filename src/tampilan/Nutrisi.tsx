@@ -9,8 +9,7 @@ export const teksTarget = (n: NilaiNutrisi) => {
   return n.lo ? nf(n.lo, d) + (n.hi ? '–' + nf(n.hi, d) : ' atau lebih') : n.hi ? 'maks ' + nf(n.hi, d) : 'tidak diatur'
 }
 /** Tambah satu angka di belakang koma bila pembulatan membuat nilai yang kurang tampak sama dengan targetnya. */
-export const teksNilai = (n: NilaiNutrisi) => {
-  const d = desimal(n.k)
+export const teksNilai = (n: NilaiNutrisi, d = desimal(n.k)) => {
   const batas = n.ket === 'kurang' ? n.lo : n.hi
   return nf(n.nilai, n.ket !== 'cukup' && nf(n.nilai, d) === nf(batas, d) ? d + 1 : d)
 }

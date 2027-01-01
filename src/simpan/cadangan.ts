@@ -54,6 +54,7 @@ function bacaKerja(x: unknown): Kerja {
     ...(k.acuan === 2 || k.acuan === VERSI_ACUAN ? { acuan: k.acuan } : {}),
     ...(k.minggu === undefined ? {} : { minggu: angka(k.minggu, 'minggu umur') }),
     mode: k.mode === 'manual' ? 'manual' : 'auto',
+    ...(k.kgSaran === true ? { kgSaran: true } : {}),
     kg: Object.fromEntries(Object.entries(obj(k.kg, 'takaran')).map(([i, y]) => [i, angka(y, 'takaran')])),
   }
 }

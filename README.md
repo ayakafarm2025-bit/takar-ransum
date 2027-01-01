@@ -54,6 +54,7 @@ Buka alamatnya di Chrome saat ada internet, lalu tekan menu **Lainnya > Pasang a
 | --- | --- |
 | `src/mesin/data.ts` | Target nutrisi, bahan, batas, dan sumber. Bahan sama dengan versi 1; `LAMA` menyimpan target versi 1 |
 | `src/mesin/hitung.ts` | `solve`, `calc`, `check` dari versi 1, ditambah pembulatan dan pesan |
+| `src/mesin/saran.ts` | Jalan keluar saat target nutrisi belum bisa dicapai: batas yang bisa dicapai dan bahan yang membantu |
 | `src/mesin/ringkas.ts` | Daftar belanja dan teks WhatsApp |
 | `src/simpan/` | IndexedDB (Dexie), cadangan, dan pemulihan |
 | `src/tampilan/` | Halaman dan komponen |

@@ -5,15 +5,15 @@
 @import '@fontsource/manrope/latin-700.css';
 
 /* Oranye #d8790e diambil dari logo Ayaka Farm.
-   malam: menu, gelap di kedua tema. utama: tombol dan pilihan aktif. aksen: oranye untuk teks. isian: bidang di dalam panel. batang: grafik, yang kuat untuk fase terpilih. kartu: bidang gelap di Data ternak. ok-muda: daerah aman di garis nutrisi. red: hanya untuk peringatan. */
+   malam: menu, gelap di kedua tema. utama: tombol dan pilihan aktif. aksen: oranye untuk teks. isian: bidang di dalam panel. batang: grafik, yang kuat untuk fase terpilih. kartu: bidang gelap di Data ternak. ok-muda: daerah aman di garis nutrisi. ok-latar: bidang di belakang tulisan hijau. red: hanya untuk peringatan. */
 :root {
   color-scheme: light; --bg: #f4f3f2; --field: #fff; --isian: #f7f5f3; --ink: #1d1a18; --soft: #6b645f; --line: #e7e3df; --tepi: #8f8780;
-  --malam: #191716; --kartu: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --batang: #e6ddd3; --batang-kuat: #e3c49d; --ok: #1f7a45; --ok-muda: #b7d4c3; --red: #b3261e; --red-muda: #fbeceb; --tanda: #f4ece2; --di-tanda: #6b4a1f;
+  --malam: #191716; --kartu: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --batang: #e6ddd3; --batang-kuat: #e3c49d; --ok: #1f7a45; --ok-muda: #b7d4c3; --ok-latar: #e5f1ea; --red: #b3261e; --red-muda: #fbeceb; --tanda: #f4ece2; --di-tanda: #6b4a1f;
   --bayang: 0 1px 2px rgb(29 26 24 / 0.04), 0 12px 32px -16px rgb(29 26 24 / 0.14);
 }
 :root[data-tema='gelap'] {
   color-scheme: dark; --bg: #121110; --field: #1c1a19; --isian: #262321; --ink: #f6f3f0; --soft: #aea69f; --line: #322e2b; --tepi: #857c75;
-  --malam: #191716; --kartu: #2a1e14; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f5a24c; --batang: #3f3832; --batang-kuat: #6d4a26; --ok: #63c790; --ok-muda: #33513f; --red: #ff9d90; --red-muda: #3a1c1a; --tanda: #3a2b1c; --di-tanda: #ecc793; --bayang: none;
+  --malam: #191716; --kartu: #2a1e14; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f5a24c; --batang: #3f3832; --batang-kuat: #6d4a26; --ok: #63c790; --ok-muda: #33513f; --ok-latar: #1d3326; --red: #ff9d90; --red-muda: #3a1c1a; --tanda: #3a2b1c; --di-tanda: #ecc793; --bayang: none;
 }
 
 :root {
@@ -23,7 +23,7 @@
 
 @theme inline {
   --color-bg: var(--bg); --color-field: var(--field); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-tepi: var(--tepi);
-  --color-malam: var(--malam); --color-kartu: var(--kartu); --color-isian: var(--isian); --color-batang: var(--batang); --color-batang-kuat: var(--batang-kuat); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok); --color-ok-muda: var(--ok-muda);
+  --color-malam: var(--malam); --color-kartu: var(--kartu); --color-isian: var(--isian); --color-batang: var(--batang); --color-batang-kuat: var(--batang-kuat); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok); --color-ok-muda: var(--ok-muda); --color-ok-latar: var(--ok-latar);
   --color-red: var(--red); --color-red-muda: var(--red-muda); --color-tanda: var(--tanda); --color-di-tanda: var(--di-tanda);
   --font-sans: Manrope, system-ui, sans-serif;
 }
@@ -80,6 +80,50 @@
 @utility segmen {
   @apply grid grid-flow-col auto-cols-fr gap-1 rounded-[14px] bg-bg p-1;
   & > button { @apply min-h-11 cursor-pointer rounded-[10px] px-2 text-[13px] leading-tight md:px-3.5 md:text-sm md:leading-tight font-semibold text-soft aria-pressed:bg-field aria-pressed:text-ink aria-pressed:shadow-sm; }
+}
+/* Target nutrisi di kartu gelap. Penggeser kelabu: masih acuan. Oranye: dipilih sendiri. Merah: belum tercapai. */
+@utility meja {
+  --diam: #9c9188; --garis: rgb(255 255 255 / 0.13); --baik: #7fd6a4; --buruk: #ff9d90;
+  & .baris { @apply -mx-3 rounded-xl px-3 pt-1; }
+  & .baris[data-gagal] { background: rgb(255 92 72 / 0.17); }
+  & .hasil { @apply text-soft; }
+  & .hasil > svg { color: var(--baik); }
+  & .gagal { color: var(--buruk); }
+}
+@utility kepala { @apply flex min-h-[92px] items-center justify-between gap-3 border-b border-line px-4 py-3 md:px-5 xl:px-6; }
+/* Kotak angka kecil. Isiannya setinggi 44 px supaya mudah disentuh, walau kotaknya tampak lebih pendek. */
+@utility isian {
+  @apply relative z-2 block h-9 rounded-[9px] border focus-within:outline-3 focus-within:outline-ink;
+  background: rgb(255 255 255 / 0.06); border-color: var(--garis);
+  &[data-gagal] { border-color: var(--buruk); }
+  & > i { @apply pointer-events-none absolute inset-y-0 grid items-center text-xs text-soft not-italic; }
+  & > div { position: static; }
+  & input { @apply absolute -inset-x-px -top-[5px] mt-0 h-11 min-h-0 w-[calc(100%+2px)] rounded-none border-0 bg-transparent py-0 pl-1 text-right text-base font-bold tracking-tight text-ink outline-none; }
+  & > div > span { @apply absolute top-full right-0 mt-0.5 rounded-md bg-red-muda px-2 text-[13px] whitespace-nowrap; }
+}
+@utility geser {
+  --warna: var(--diam);
+  @apply relative h-[26px] cursor-pointer;
+  &[data-beda] { --warna: var(--utama); }
+  &[data-gagal] { --warna: var(--buruk); }
+  & > i { @apply pointer-events-none absolute top-1/2 rounded-full; }
+  & > .jalur { @apply inset-x-0 -mt-0.5 h-1; background: var(--garis); }
+  & > .isi { @apply -mt-0.5 h-1; background: var(--warna); }
+  & > .acuan { @apply -mt-[5px] -ml-px h-2.5 w-0.5 bg-soft; }
+  & > .pegangan { @apply -mt-[9px] -ml-[9px] size-[18px] bg-white shadow-md; }
+  /* Pegangan aslinya tidak terlihat dan lebih lebar dari gambarnya, supaya mudah ditarik dengan jari */
+  & > input { @apply pointer-events-none absolute -inset-x-2 -inset-y-[9px] m-0 h-11 w-[calc(100%+16px)] appearance-none bg-transparent outline-none; touch-action: pan-y; }
+  & > input::-webkit-slider-thumb { appearance: none; width: 34px; height: 44px; background: none; border: 0; pointer-events: auto; cursor: grab; }
+  & > input::-moz-range-thumb { width: 34px; height: 44px; background: none; border: 0; pointer-events: auto; cursor: grab; }
+  & > input:focus-visible + .pegangan { outline: 3px solid var(--ink); outline-offset: 2px; }
+}
+/* Daftar bahan pada saran campuran, tepinya sejajar dengan kepalanya. */
+@utility isi-campuran {
+  & th { @apply pt-2.5 pb-1 text-right text-[13px] font-medium text-soft; }
+  & td { @apply border-t border-line py-1 text-right; }
+  & th, & td { @apply pr-3; }
+  & th:first-child, & td:first-child { @apply pl-4 text-left md:pl-5 xl:pl-6; }
+  & th:last-child, & td:last-child { @apply pr-4 md:pr-5 xl:pr-6; }
 }
 @utility tautan { @apply inline-flex min-h-11 items-center font-bold text-aksen underline underline-offset-4; }
 
