@@ -170,6 +170,8 @@ export interface Kerja {
   minggu?: number
   a: JenisTernak; f: number; ekor: number; gram: number; batch: number
   t: number[]; b: Bahan[]; mode: 'auto' | 'manual'; kg: Record<string, number>
+  /** `kg` diisi dari saran aplikasi dan belum diketik pengguna, jadi boleh diganti tanpa bertanya */
+  kgSaran?: boolean
   /** Strain atau rumpun, hanya keterangan. Tidak ada pada data lama. */
   strain?: string
   /** Nama strain ditulis sendiri oleh pengguna */
@@ -177,6 +179,8 @@ export interface Kerja {
   /** Versi acuan saat target diambil. Tidak ada pada formula lama. */
   acuan?: number
 }
+/** Letak target tiap nutrisi di dalam `t`. Kalsium punya dua: minimal dan maksimal. */
+export const LETAK: Record<KodeNutrisi, readonly number[]> = { pk: [0], em: [1], sk: [2], ca: [3, 4], p: [5], lys: [6], met: [7] }
 export interface NilaiNutrisi { k: KodeNutrisi; nilai: number; ok: boolean; lo: number; hi: number; ket: 'cukup' | 'kurang' | 'berlebih'; belumVerifikasi: boolean }
 export interface Hasil {
   on: Bahan[]; pct: number[]; total: number; rp: number; nutrisi: NilaiNutrisi[]
@@ -223,12 +227,10 @@ export function hitung(k: Kerja, f: (x: number) => string = String): Hasil {
   const fase = faseUntuk(k)
   const asli = fase[1]
   const ragu = belumTerverifikasi(fase)
-  // Posisi target tiap nutrisi di dalam t, untuk mengetahui target yang sudah diganti pengguna
-  const posisi = [[0], [1], [2], [3, 4], [5], [6], [7]]
   const nutrisi = check(r.v, k.t).map(([ok, lo, hi], i): NilaiNutrisi => ({
     k: NK[i], nilai: r.v[i], ok, lo, hi,
     ket: ok ? 'cukup' : lo && r.v[i] < lo ? 'kurang' : 'berlebih',
-    belumVerifikasi: ragu.includes(NK[i]) && posisi[i].every((p) => k.t[p] === asli[p]),
+    belumVerifikasi: ragu.includes(NK[i]) && LETAK[NK[i]].every((p) => k.t[p] === asli[p]), // target yang sudah diganti pengguna tidak ditandai
   }))
   const luarBatas = galat ? [] : on.flatMap((b, i) =>
     pct[i] > b.max + 0.005 ? [`${b.n} (maks ${f(b.max)}%)`] : pct[i] < b.min - 0.005 ? [`${b.n} (min ${f(b.min)}%)`] : [])

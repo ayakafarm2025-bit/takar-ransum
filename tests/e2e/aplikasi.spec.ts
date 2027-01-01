@@ -31,9 +31,9 @@ async function periksaTataLetak(page: Page) {
 
 test('semua halaman pas di 360 px dan tombol minimal 44 px', async ({ page }) => {
   await buka(page)
-  await page.getByText('Ubah target nutrisi').click()
   await periksaTataLetak(page)
   await page.getByRole('button', { name: 'Atur sendiri' }).click()
+  await page.getByText('Ubah target nutrisi').click()
   await periksaTataLetak(page)
   await simpan(page, 'KandangDenganNamaPanjangSekaliTanpaSpasiSamaSekaliUntukUji')
   for (const h of ['formula', 'belanja', 'bandingkan', 'lainnya', 'panduan', 'data', 'bahan']) {
@@ -45,8 +45,8 @@ test('semua halaman pas di 360 px dan tombol minimal 44 px', async ({ page }) =>
 
 test('formula bawaan memakai format Indonesia, tanda harga contoh, dan peringatan kalsium', async ({ page }) => {
   await buka(page)
-  await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
-  await expect(page.getByText('16,5%').first()).toBeVisible()
+  for (const bagian of ['Hasil hitungan', 'Saran campuran']) await expect(page.getByLabel(bagian).getByText('Rp6.287', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Protein minimal', { exact: true })).toHaveValue('16,5')
   await expect(page.getByTestId('status')).toContainText('Semua target nutrisi terpenuhi.')
   await expect(page.getByTestId('status')).toContainText('belum terverifikasi')
   await expect(page.getByTestId('total-persen')).toHaveText('100,00')
@@ -118,6 +118,7 @@ test('bahan dipakai dan tidak dipakai terpisah, bahan baru tanpa harga tidak lan
 
 test('nutrisi tampil per kotak dengan status, selisih, dan tanda belum terverifikasi', async ({ page }) => {
   await buka(page)
+  await page.getByRole('button', { name: 'Atur sendiri' }).click()
   const kotak = page.locator('#nutrisi li')
   const isi = (n: string) => kotak.filter({ hasText: n }).first()
   const ringkasan = page.getByTestId('ringkasan-nutrisi')
@@ -129,7 +130,6 @@ test('nutrisi tampil per kotak dengan status, selisih, dan tanda belum terverifi
   await expect(isi('Kalsium')).toContainText('3,25–4,25')
   await expect(isi('Fosfor tersedia')).toContainText('belum terverifikasi')
   await expect(isi('Lisin')).not.toContainText('belum terverifikasi')
-  await page.getByRole('button', { name: 'Atur sendiri' }).click()
   const kg = { 'Jagung giling': '44,4', 'Dedak / bekatul': '24', 'Bungkil kedelai': '11,2', 'Minyak sawit': '2,8', 'Tepung batu (kapur pakan)': '10,2', DCP: '0,5', 'DL-metionin': '0,1', 'L-lisin HCl': '0,05' }
   for (const [n, x] of Object.entries(kg)) await page.getByLabel('Kg ' + n, { exact: true }).fill(x)
   await expect(isi('Protein kasar')).toContainText('Kurang 1,5%')
@@ -279,6 +279,154 @@ test('di tablet data ternak ada di atas hasil, dan keduanya muat satu layar', as
   await expect(page.locator('#nutrisi')).toBeInViewport()
 })
 
+/** Titik tengah pegangan penggeser. */
+const pegangan = (page: Page, label: string) => page.getByLabel('Geser ' + label).evaluate((e) => {
+  const r = e.nextElementSibling!.getBoundingClientRect()
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+})
+const tarik = async (page: Page, label: string, dx: number) => {
+  const { x, y } = await pegangan(page, label)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + dx, y, { steps: 8 })
+  await page.mouse.up()
+}
+
+test('pilih persen nutrisi: saran campuran langsung mengikuti ketikan dan geseran', async ({ page }) => {
+  await page.setViewportSize({ width: 1198, height: 755 })
+  await buka(page)
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
+  const saran = page.getByLabel('Saran campuran')
+  const isian = (l: string) => page.getByLabel(l, { exact: true })
+  const baris = (n: string) => saran.getByRole('row').filter({ hasText: n })
+  const kembali = page.getByRole('button', { name: 'Kembali ke acuan' })
+  await expect(isian('Protein minimal')).toHaveValue('16,1')
+  await expect(baris('Jagung giling')).toHaveText('Jagung giling44,41%44,41 kg')
+  await expect(baris('Total')).toHaveText('Total100,00%100,00 kg')
+  await expect(kembali).toHaveCount(0)
+  // Target dan seluruh saran terlihat bersamaan di tablet
+  expect((await page.locator('#nutrisi').boundingBox())!.height).toBeLessThanOrEqual(755)
+  await isian('Protein minimal').fill('18')
+  await expect(saran).toContainText('Rp6.678 /kg')
+  await expect(saran).toContainText('7 dari 7 target tercapai')
+  await expect(baris('Jagung giling')).toHaveText('Jagung giling37,60%37,60 kg')
+  await expect(baris('L-lisin HCl')).toHaveText('L-lisin HCltidak dipakai')
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.678', { exact: true })).toBeVisible()
+  await page.locator('#nutrisi').evaluate((e) => e.scrollIntoView())
+  await tarik(page, 'Protein minimal', 41) // 387 px untuk 18 angka, jadi 41 px sama dengan 2%
+  await expect(isian('Protein minimal')).toHaveValue('20')
+  await expect(saran).toContainText('Rp6.949 /kg')
+  await tarik(page, 'Protein minimal', -80) // berhenti tepat di acuan yang tidak bulat
+  await expect(isian('Protein minimal')).toHaveValue('16,1')
+  await expect(kembali).toHaveCount(0)
+  // Mengetuk jalurnya memindahkan pegangan ke sana
+  const jalur = (await page.locator('.geser').nth(1).boundingBox())!
+  await page.mouse.click(jalur.x + 9 + ((jalur.width - 18) * 500) / 900, jalur.y + jalur.height / 2)
+  await expect(isian('Energi minimal')).toHaveValue('2.900')
+  // Minimal kalsium mendorong maksimalnya
+  await page.getByLabel('Geser Kalsium minimal').focus()
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight')
+  await expect(isian('Kalsium minimal')).toHaveValue('4,2')
+  await expect(isian('Kalsium maksimal')).toHaveValue('4,2')
+  await expect(page.getByText('Diubah sendiri: energi min, kalsium min, kalsium maks (semula 2.800; 3,2; 4).')).toBeVisible()
+  await kembali.click()
+  for (const [l, x] of [['Energi minimal', '2.800'], ['Kalsium minimal', '3,2'], ['Kalsium maksimal', '4']]) await expect(isian(l)).toHaveValue(x)
+  await expect(saran).toContainText('Rp6.432 /kg')
+  await isian('Protein minimal').fill('18')
+  await page.waitForTimeout(300)
+  await page.reload()
+  await expect(isian('Protein minimal')).toHaveValue('18')
+})
+
+test('target yang tidak bisa dicapai menyebut batasnya dan menawarkan jalan keluar', async ({ page }) => {
+  await buka(page)
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
+  const saran = page.getByLabel('Saran campuran')
+  const jalan = page.getByTestId('jalan-keluar')
+  const isian = (l: string) => page.getByLabel(l, { exact: true })
+  await isian('Protein minimal').fill('21')
+  await expect(jalan).toHaveCount(0)
+  await isian('Energi minimal').fill('3000')
+  await expect(jalan).toContainText('Energi 3.000 kkal/kg belum bisa dicapai. Paling tinggi 2.974 kkal/kg dengan bahan yang dicentang.')
+  await expect(saran).toContainText('Campuran terdekat')
+  await expect(saran).toContainText('6 dari 7 target tercapai')
+  await expect(page.getByTestId('status')).toContainText('Belum memenuhi target. Kurang: energi metabolis.')
+  await expect(jalan.getByRole('button')).toHaveText(['Turunkan energi ke 2.974pakan jadi Rp7.793/kg', 'Tambah tepung daging dan tulangpakan jadi Rp7.618/kg', 'Tambah tepung keongpakan jadi Rp7.668/kg'])
+  for (const width of [360, 768, 941, 1100, 1198]) {
+    await page.setViewportSize({ width, height: 755 })
+    await periksaTataLetak(page)
+  }
+  await jalan.getByRole('button', { name: 'Tambah tepung keong' }).click()
+  await expect(jalan).toHaveCount(0)
+  await expect(saran).toContainText('7 dari 7 target tercapai')
+  await expect(saran).toContainText('Rp7.668 /kg')
+  await expect(saran.getByRole('row').filter({ hasText: 'Tepung keong' })).toHaveText('Tepung keong5,00%5,00 kg')
+  // Tidak ada satu bahan pun yang cukup: tinggal menurunkan targetnya
+  await isian('Energi minimal').fill('3200')
+  await expect(jalan.getByRole('button')).toHaveCount(1)
+  await jalan.getByRole('button', { name: /^Turunkan energi ke/ }).click()
+  await expect(jalan).toHaveCount(0)
+  await expect(saran).toContainText('7 dari 7 target tercapai')
+  // Beberapa target sekaligus, dan batas kalsium yang terbalik
+  await isian('Protein minimal').fill('30')
+  await isian('Energi minimal').fill('3300')
+  await expect(jalan).toContainText('2 target belum bisa dicapai bersamaan dengan bahan yang dicentang: protein, energi.')
+  await jalan.getByRole('button', { name: 'Pakai angka yang bisa dicapai' }).click()
+  await expect(saran).toContainText('7 dari 7 target tercapai')
+  await isian('Kalsium minimal').fill('5')
+  await expect(jalan).toContainText('Kalsium minimal lebih besar dari maksimal.')
+})
+
+test('takaran yang diketik tidak hilang setelah melihat saran', async ({ page }) => {
+  await buka(page)
+  const jagung = page.getByLabel('Kg Jagung giling', { exact: true })
+  const cara = (n: string) => page.getByRole('button', { name: n, exact: true }).click()
+  await cara('Atur sendiri') // belum ada yang diketik, jadi langsung memakai saran
+  await expect(jagung).toHaveValue('44,81')
+  await jagung.fill('50')
+  await cara('Pilih nutrisi')
+  await page.getByLabel('Protein minimal', { exact: true }).fill('18')
+  await cara('Atur sendiri')
+  await page.getByRole('dialog').getByRole('button', { name: 'Takaran saya' }).click()
+  await expect(jagung).toHaveValue('50')
+  await cara('Pilih nutrisi')
+  await cara('Atur sendiri')
+  await page.getByRole('dialog').getByRole('button', { name: 'Saran campuran' }).click()
+  await expect(jagung).not.toHaveValue('50')
+  await expect(page.getByTestId('ringkasan-nutrisi')).toContainText('7 dari 7')
+  // Saran yang belum diketik ulang boleh diganti tanpa bertanya
+  await cara('Pilih nutrisi')
+  await cara('Atur sendiri')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(jagung).toBeVisible()
+})
+
+test.describe('layar sentuh', () => {
+  test.use({ hasTouch: true, viewport: { width: 1198, height: 755 } })
+  test('menggulir dengan jari di atas penggeser tidak mengubah target', async ({ page }) => {
+    await buka(page)
+    const protein = page.getByLabel('Protein minimal', { exact: true })
+    const keAtas = async () => { await page.locator('#nutrisi').evaluate((e) => e.scrollIntoView({ behavior: 'instant' })); return page.evaluate(() => scrollY) }
+    const cdp = await page.context().newCDPSession(page)
+    const usap = async (x: number, y: number, dx: number, dy: number) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+      for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }] })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+    for (const geser of [0, -90, 90]) {
+      const awal = await keAtas()
+      const { x, y } = await pegangan(page, 'Protein minimal')
+      await usap(x + geser, y, 2, -120)
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(awal + 50)
+      await expect(protein).toHaveValue('16,5')
+    }
+    await keAtas()
+    const { x, y } = await pegangan(page, 'Protein minimal')
+    await usap(x, y, 62, 0)
+    await expect(protein).toHaveValue('19,5')
+  })
+})
+
 test('bahan di luar batas ditandai pada barisnya', async ({ page }) => {
   await page.setViewportSize({ width: 1198, height: 755 })
   await buka(page)
@@ -310,20 +458,20 @@ test('sekali campur bisa diubah saat takaran diatur sendiri, kg tiap bahan ikut'
   await expect(campur).toHaveValue('250')
   await expect(jagung).toHaveValue('112,025')
   await expect(page.getByTestId('total-persen')).toHaveText('100,00')
-  await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.287', { exact: true })).toBeVisible()
   await expect(page.getByText('Total sekarang 250,00 kg')).toBeVisible()
   await periksaTataLetak(page)
   await jagung.fill('122,025')
   await expect(campur).toHaveValue('260')
   await campur.fill('250')
-  await page.getByRole('button', { name: 'Otomatis termurah' }).click()
+  await page.getByRole('button', { name: 'Pilih nutrisi' }).click()
   await expect(campur).toHaveValue('250')
 })
 
 test('ayam kampung memakai acuan KUB dan asal angkanya disebutkan', async ({ page }) => {
   await buka(page)
   await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
-  await expect(page.getByText('Rp6.432', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.432', { exact: true })).toBeVisible()
   await expect(page.getByText('Angka target berasal dari acuan ayam KUB-2')).toBeVisible()
   await periksaTataLetak(page)
 })
@@ -339,10 +487,10 @@ test('umur ayam kampung bisa dipilih per minggu dan hanya mengubah jumlah makan'
   await expect(page.getByText('tabel Acuan Pakan UPBS')).toBeVisible()
   await page.getByLabel('Fase').selectOption('1')
   await expect(minggu.locator('option')).toHaveCount(17)
-  await expect(page.getByText('Rp6.613', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.613', { exact: true })).toBeVisible()
   await minggu.selectOption('9')
   await expect(makan).toHaveValue('77')
-  await expect(page.getByText('Rp6.613', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.613', { exact: true })).toBeVisible()
   const total = page.getByTestId('total-makan')
   await expect(total).toContainText('38,5 kg')
   await expect(page.getByLabel('Hasil hitungan')).toContainText('38,5 kg')
@@ -376,7 +524,7 @@ test('strain bisa dipilih atau ditulis sendiri, tersimpan, dan tidak mengubah an
   await jenis.selectOption('Joper (Jawa Super)')
   await expect(page.getByText('Jangan beri pakan fase Bertelur ke ayam pedaging')).toBeVisible()
   await expect(page.getByText('Belum ada angka khusus untuk Joper (Jawa Super)')).toBeVisible()
-  await expect(page.getByText('Rp6.432', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.432', { exact: true })).toBeVisible()
   await jenis.selectOption({ label: 'Lainnya, tulis sendiri' })
   await page.getByLabel('Tulis nama jenisnya').pressSequentially('Kedu Hitam')
   await periksaTataLetak(page)
@@ -406,9 +554,9 @@ test('tanpa internet: terbuka, menghitung, dan menyimpan', async ({ page, contex
   await page.evaluate(() => navigator.serviceWorker.ready)
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.287', { exact: true })).toBeVisible()
   await page.getByLabel('Jenis unggas').selectOption({ label: 'Itik petelur' })
-  await expect(page.getByText('Rp6.227', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.227', { exact: true })).toBeVisible()
   await simpan(page, 'Itik saat sinyal mati')
   await page.reload()
   await tab(page, 'Formula')
@@ -454,19 +602,19 @@ test('formula lama tetap menyebut fase lamanya dan bisa diperbarui', async ({ pa
   await expect(page.getByLabel('Jumlah ternak (ekor)')).toHaveValue('700')
   await expect(page.getByText('Formula ini masih memakai acuan lama: Produksi, 18 minggu ke atas')).toBeVisible()
   await expect(page.getByLabel('Fase').locator('option:checked')).toHaveText('Produksi, 18 minggu ke atas (acuan lama)')
-  await expect(page.getByText('Rp6.312', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.312', { exact: true })).toBeVisible()
   await periksaTataLetak(page)
   await page.getByRole('button', { name: 'Pakai target baru' }).click()
   await expect(page.getByText('masih memakai acuan lama')).toBeHidden()
   await expect(page.getByLabel('Fase').locator('option:checked')).toHaveText('Produksi, 19–50 minggu')
-  await expect(page.getByText('Rp6.287', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.287', { exact: true })).toBeVisible()
 })
 
 test('starter ayam kampung acuan KUB-1 bisa diganti ke KUB-2 tanpa kehilangan minggu yang dipilih', async ({ page }) => {
   await buka(page)
   await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
   await page.getByLabel('Fase').selectOption('0')
-  await expect(page.getByText('Rp7.131', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp7.131', { exact: true })).toBeVisible()
   await page.getByLabel('Umur per minggu').selectOption('3')
   await page.waitForTimeout(800)
   await page.evaluate(() => new Promise<void>((ya, tidak) => {
@@ -479,11 +627,11 @@ test('starter ayam kampung acuan KUB-1 bisa diganti ke KUB-2 tanpa kehilangan mi
     }
   }))
   await page.reload()
-  await expect(page.getByText('Rp6.946', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.946', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Umur per minggu')).toHaveValue('3')
   await periksaTataLetak(page)
   await page.getByRole('button', { name: 'Pakai target baru' }).click()
-  await expect(page.getByText('Rp7.131', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp7.131', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Umur per minggu')).toHaveValue('3')
   await expect(page.getByLabel('Makan per ekor (gram/hari)')).toHaveValue('20')
 })
@@ -493,7 +641,7 @@ test('ayam petelur punya 6 fase urut umur, prelayer memberi peringatan kalsium',
   const fase = page.getByLabel('Fase')
   await expect(fase.locator('option')).toHaveText(['Prestarter, 0–4 minggu', 'Starter, 5–10 minggu', 'Dara, 11–16 minggu', 'Prelayer, 17–18 minggu', 'Produksi, 19–50 minggu', 'Setelah puncak, di atas 50 minggu'])
   await fase.selectOption({ label: 'Prelayer, 17–18 minggu' })
-  await expect(page.getByText('Rp6.533', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Hasil hitungan').getByText('Rp6.533', { exact: true })).toBeVisible()
   await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging')).toBeVisible()
   await fase.selectOption({ label: 'Dara, 11–16 minggu' })
   await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging')).toHaveCount(0)

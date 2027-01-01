@@ -5,13 +5,14 @@ import { acuanLama, faseUntuk, MINGGU, MINGGU_AKHIR, makanAcuan, makanLama, nama
 import { adaHargaContoh, judul, LARANGAN_KALSIUM, teksFormula } from '../mesin/ringkas'
 import { catatanTernak } from '../mesin/strain'
 import { db, mejaAwal, tambahFormula } from '../simpan/db'
-import { Angka, Ikon, Nama, TandaRagu, Utuh, Yakin } from './Dasar'
+import { Angka, Dialog, Ikon, Nama, TandaRagu, Utuh, Yakin } from './Dasar'
 import { DataTernak } from './DataTernak'
 import { GrafikMakan } from './GrafikMakan'
 import { Komposisi } from './Komposisi'
 import { useAplikasi } from './konteks'
 import { Logo } from './Logo'
 import { LembarFormula } from './LembarCetak'
+import { MejaNutrisi } from './MejaNutrisi'
 import { Nutrisi } from './Nutrisi'
 import { Takaran } from './Takaran'
 
@@ -43,7 +44,7 @@ const Kabar = ({ gambar, warna, children }: { gambar: string; warna: string; chi
 
 export function HalHitung() {
   const { meja, kerja: k, hasil: h, hargaBaru, setMeja, ubah, cetak, bagikanTeks, kabari } = useAplikasi()
-  const [dialog, setDialog] = useState<'simpan' | 'baru' | null>(null)
+  const [dialog, setDialog] = useState<'simpan' | 'baru' | 'takaran' | null>(null)
   const formula = useLiveQuery(async () => (meja.formulaId ? await db.formula.get(meja.formulaId) : undefined), [meja.formulaId])
   const fase = faseUntuk(k)
   const baru = T[k.a].f[k.f]
@@ -57,7 +58,11 @@ export function HalHitung() {
   const nolHarga = h.on.filter((b) => !(b.rp > 0))
   const beda = k.b.filter((b) => b.on && hargaBaru[b.id] !== undefined && hargaBaru[b.id] !== b.rp)
 
-  const keManual = () => ubah((x) => ({ ...x, mode: 'manual', kg: Object.fromEntries(h.on.map((b, i) => [b.id, +((h.pct[i] * h.total) / 100).toFixed(4)])) }))
+  const adaKetikan = !k.kgSaran && h.on.some((b) => k.kg[b.id] > 0)
+  const keManual = (pakaiSaran: boolean) => {
+    setDialog(null)
+    ubah((x) => ({ ...x, mode: 'manual', ...(pakaiSaran && { kgSaran: true, kg: Object.fromEntries(h.on.map((b, i) => [b.id, +((h.pct[i] * h.total) / 100).toFixed(4)])) }) }))
+  }
   const simpanPerubahan = async () => {
     try {
       await db.formula.update(meja.formulaId!, { isi: k, diubah: new Date().toISOString() })
@@ -73,6 +78,16 @@ export function HalHitung() {
       kabari('Formula tersimpan di HP ini.')
     } catch { kabari('Gagal menyimpan. Periksa sisa memori HP.') }
   }
+
+  const tombolFormula = (formula || meja.kotor) && (
+    <div className="mt-3 grid gap-2 md:flex">
+      {formula && <button className="tombol" onClick={() => setDialog('simpan')}>Simpan sebagai baru</button>}
+      <button className="tombol" onClick={() => setDialog('baru')}>Mulai formula baru</button>
+    </div>
+  )
+  const panduan = <a href="#/panduan" className="tautan">Cara mencampur dan keamanan bahan</a>
+  const diubah = LABEL_TARGET.flatMap((l, i) => (k.t[i] !== fase[1][i] ? [[l.replace(/ \(.*/, '').toLowerCase(), ringkas(fase[1][i])]] : []))
+  const sumber = <p className="mt-1.5 text-sm text-soft">Sumber target: <Utuh>{fase[4]}</Utuh>{lama ? ' (acuan lama)' : ''}{diubah.length ? ` Diubah sendiri: ${diubah.map((x) => x[0]).join(', ')} (semula ${diubah.map((x) => x[1]).join('; ')}).` : ''} <Utuh>{catatanTernak(k)}</Utuh></p>
 
   return (
     <>
@@ -148,43 +163,55 @@ export function HalHitung() {
       </div>
 
       <section className="lebar grid gap-3 pt-3 pb-4">
-        <div className="panel">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div id={manual ? undefined : 'nutrisi'} className={`panel scroll-mt-4 ${manual ? '' : 'overflow-hidden p-0!'}`}>
+          <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-3 ${manual ? '' : 'border-b border-line px-4 py-3.5 md:px-5 xl:px-6'}`}>
             <div className="min-w-0 flex-1 basis-60">
               <h2 className="text-[17px]">Takaran campuran</h2>
-              <p className="text-sm text-balance text-soft">{manual ? `Ketik kg setiap bahan. Total sekarang ${nf(h.total, 2)} kg.` : `Dihitung ulang setiap kali harga, bahan, atau target berubah. Total ${nf(h.total)} kg.`}</p>
+              <p className="text-sm text-balance text-soft">{manual ? `Ketik kg setiap bahan. Total sekarang ${nf(h.total, 2)} kg.` : 'Atur nutrisinya, aplikasi langsung menyarankan campuran termurah.'}</p>
             </div>
             <div className="segmen w-full md:w-auto" role="group" aria-label="Cara menghitung">
-              <button aria-pressed={!manual} onClick={() => manual && ubah((x) => ({ ...x, mode: 'auto' }))}>Otomatis termurah</button>
-              <button aria-pressed={manual} onClick={() => !manual && keManual()}>Atur sendiri</button>
+              <button aria-pressed={!manual} onClick={() => manual && ubah((x) => ({ ...x, mode: 'auto' }))}>Pilih nutrisi</button>
+              <button aria-pressed={manual} onClick={() => !manual && (!adaKetikan ? keManual(true) : h.galat ? keManual(false) : setDialog('takaran'))}>Atur sendiri</button>
             </div>
           </div>
-          {(manual || !h.galat) && <Takaran kerja={k} hasil={h} contoh={contoh} onKg={(id, kg) => ubah((x) => ({ ...x, kg: { ...x.kg, [id]: kg } }))} />}
-          {(formula || meja.kotor) && (
-            <div className="mt-3 grid gap-2 md:flex">
-              {formula && <button className="tombol" onClick={() => setDialog('simpan')}>Simpan sebagai baru</button>}
-              <button className="tombol" onClick={() => setDialog('baru')}>Mulai formula baru</button>
+          {manual ? <Takaran kerja={k} hasil={h} contoh={contoh} onKg={(id, kg) => ubah((x) => ({ ...x, kgSaran: false, kg: { ...x.kg, [id]: kg } }))} /> : <MejaNutrisi />}
+          {manual && tombolFormula}
+        </div>
+        {manual ? (
+          <div className="panel scroll-mt-4" id="nutrisi">
+            <h2 className="text-[17px]">Nutrisi dibanding target</h2>
+            {!h.galat && <><p className="text-sm text-soft">Titik harus berada di bagian hijau.</p><Nutrisi hasil={h} /></>}
+            <div className="mt-2 grid items-start dua:grid-cols-[1fr_auto]">
+              <details className="open:dua:col-span-2">
+                <summary className="font-bold">Ubah target nutrisi</summary>
+                <div className="grid grid-cols-2 items-end gap-2.5">
+                  {k.t.map((v, i) => <Angka key={i} label={LABEL_TARGET[i]} ribuan={i === 1} nilai={v} onUbah={(y) => ubah((x) => ({ ...x, t: x.t.map((z, j) => (j === i ? y : z)) }))} />)}
+                </div>
+                {k.t[3] > k.t[4] && <p className="awas mt-2">Kalsium minimum lebih besar dari maksimum.</p>}
+                <button className="tombol mt-3" onClick={() => ubah((x) => ({ ...x, t: [...fase[1]] }))}>Kembalikan target</button>
+              </details>
+              {panduan}
             </div>
-          )}
-        </div>
-        <div className="panel scroll-mt-4" id="nutrisi">
-          <h2 className="text-[17px]">Nutrisi dibanding target</h2>
-          {!h.galat && <><p className="text-sm text-soft">Titik harus berada di bagian hijau.</p><Nutrisi hasil={h} /></>}
-          <div className="mt-2 grid items-start dua:grid-cols-[1fr_auto]">
-            <details className="open:dua:col-span-2">
-              <summary className="font-bold">Ubah target nutrisi</summary>
-              <div className="grid grid-cols-2 items-end gap-2.5">
-                {k.t.map((v, i) => <Angka key={i} label={LABEL_TARGET[i]} ribuan={i === 1} nilai={v} onUbah={(y) => ubah((x) => ({ ...x, t: x.t.map((z, j) => (j === i ? y : z)) }))} />)}
-              </div>
-              {k.t[3] > k.t[4] && <p className="awas mt-2">Kalsium minimum lebih besar dari maksimum.</p>}
-              <button className="tombol mt-3" onClick={() => ubah((x) => ({ ...x, t: [...fase[1]] }))}>Kembalikan target</button>
-            </details>
-            <a href="#/panduan" className="tautan">Cara mencampur dan keamanan bahan</a>
+            {sumber}
           </div>
-          <p className="mt-1.5 text-sm text-soft">Sumber target: <Utuh>{fase[4]}</Utuh>{lama ? ' (acuan lama)' : ''}{k.t.some((v, i) => v !== fase[1][i]) ? ` Diubah sendiri: ${LABEL_TARGET.filter((_, i) => k.t[i] !== fase[1][i]).map((l, _, s) => (s.length ? l.replace(/ \(.*/, '').toLowerCase() : '')).join(', ')} (semula ${k.t.flatMap((v, i) => (v !== fase[1][i] ? [ringkas(fase[1][i])] : [])).join('; ')}).` : ''} <Utuh>{catatanTernak(k)}</Utuh></p>
-        </div>
+        ) : (
+          <div className="px-1 md:px-2">
+            {sumber}
+            {panduan}
+            {tombolFormula}
+          </div>
+        )}
       </section>
       {dialog === 'simpan' && <Nama judul="Simpan formula" awal={formula ? `${formula.nama} 2` : judul(k)} onSimpan={(n) => void simpanBaru(n)} onTutup={() => setDialog(null)} />}
+      {dialog === 'takaran' && (
+        <Dialog judul="Pakai takaran yang mana?" onTutup={() => setDialog(null)}>
+          <p className="mb-4">Takaran yang Anda ketik masih tersimpan. Bila memakai saran campuran, takaran itu diganti.</p>
+          <div className="flex flex-wrap gap-2">
+            <button className="tombol" onClick={() => keManual(false)}>Takaran saya</button>
+            <button className="tombol utama" onClick={() => keManual(true)}>Saran campuran</button>
+          </div>
+        </Dialog>
+      )}
       {dialog === 'baru' && (
         <Yakin judul="Mulai formula baru?" ya="Mulai baru" onTutup={() => setDialog(null)}
           isi={meja.kotor ? 'Perubahan yang belum disimpan akan hilang. Formula yang sudah tersimpan tidak berubah.' : 'Formula yang sudah tersimpan tidak berubah.'}
