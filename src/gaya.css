@@ -5,15 +5,15 @@
 @import '@fontsource/manrope/latin-700.css';
 
 /* Oranye #d8790e diambil dari logo Ayaka Farm.
-   malam: menu, gelap di kedua tema. utama: tombol dan pilihan aktif. aksen: oranye untuk teks. isian: bidang di dalam panel. ok-muda: daerah aman di garis nutrisi. red: hanya untuk peringatan. */
+   malam: menu, gelap di kedua tema. utama: tombol dan pilihan aktif. aksen: oranye untuk teks. isian: bidang di dalam panel. batang: grafik, yang kuat untuk fase terpilih. ok-muda: daerah aman di garis nutrisi. red: hanya untuk peringatan. */
 :root {
   color-scheme: light; --bg: #f4f3f2; --field: #fff; --isian: #f7f5f3; --ink: #1d1a18; --soft: #6b645f; --line: #e7e3df; --tepi: #8f8780;
-  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --batang: #efd9bf; --ok: #1f7a45; --ok-muda: #b7d4c3; --red: #b3261e; --red-muda: #fbeceb; --tanda: #f4ece2; --di-tanda: #6b4a1f;
+  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #9a5004; --batang: #e6ddd3; --batang-kuat: #e3c49d; --ok: #1f7a45; --ok-muda: #b7d4c3; --red: #b3261e; --red-muda: #fbeceb; --tanda: #f4ece2; --di-tanda: #6b4a1f;
   --bayang: 0 1px 2px rgb(29 26 24 / 0.04), 0 12px 32px -16px rgb(29 26 24 / 0.14);
 }
 :root[data-tema='gelap'] {
   color-scheme: dark; --bg: #121110; --field: #1c1a19; --isian: #262321; --ink: #f6f3f0; --soft: #aea69f; --line: #322e2b; --tepi: #857c75;
-  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f5a24c; --batang: #5a3c1f; --ok: #63c790; --ok-muda: #33513f; --red: #ff9d90; --red-muda: #3a1c1a; --tanda: #3a2b1c; --di-tanda: #ecc793; --bayang: none;
+  --malam: #191716; --utama: #d8790e; --di-utama: #1c1006; --aksen: #f5a24c; --batang: #3f3832; --batang-kuat: #6d4a26; --ok: #63c790; --ok-muda: #33513f; --red: #ff9d90; --red-muda: #3a1c1a; --tanda: #3a2b1c; --di-tanda: #ecc793; --bayang: none;
 }
 
 :root {
@@ -23,7 +23,7 @@
 
 @theme inline {
   --color-bg: var(--bg); --color-field: var(--field); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-tepi: var(--tepi);
-  --color-malam: var(--malam); --color-isian: var(--isian); --color-batang: var(--batang); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok); --color-ok-muda: var(--ok-muda);
+  --color-malam: var(--malam); --color-isian: var(--isian); --color-batang: var(--batang); --color-batang-kuat: var(--batang-kuat); --color-aksen: var(--aksen); --color-merek: #d8790e; --color-utama: var(--utama); --color-di-utama: var(--di-utama); --color-ok: var(--ok); --color-ok-muda: var(--ok-muda);
   --color-red: var(--red); --color-red-muda: var(--red-muda); --color-tanda: var(--tanda); --color-di-tanda: var(--di-tanda);
   --font-sans: Manrope, system-ui, sans-serif;
 }
@@ -60,17 +60,18 @@
   --ink: #f6f3f0; --soft: #b5ada6; --line: #2e2a28; --aksen: #f5a24c;
   @apply bg-malam text-ink;
 }
-/* Kartu biaya utama. Oranye logo dibuat lebih tua supaya teks putih terbaca. */
-@utility bara {
-  --ink: #fff; --soft: #ffe9d3; --aksen: #fff; --isian: rgb(255 255 255 / 0.16);
-  @apply border-[#c9690f] text-ink; background: linear-gradient(140deg, #b95a06, #853a04);
+/* Petak isian di dasbor: label kecil di atas, nilai di bawah. Isian aslinya menutupi petak supaya mudah disentuh. */
+@utility petak {
+  @apply relative flex min-w-0 flex-col bg-field px-3.5 pt-2.5 text-[13px] leading-4 text-soft focus-within:outline-3 focus-within:-outline-offset-3 focus-within:outline-ink md:px-5;
+  & > .isi { @apply flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-[15px] leading-tight font-semibold text-ink md:text-base md:leading-tight; }
+  & > .isi > i { @apply text-sm font-normal text-soft not-italic; }
+  & > input { @apply absolute inset-x-0 top-[26px] bottom-0 w-full bg-transparent px-3.5 text-ellipsis text-[15px] leading-tight font-semibold text-ink outline-none md:px-5 md:text-base md:leading-tight; }
+  & > select { @apply absolute inset-0 size-full cursor-pointer opacity-0; }
 }
-/* Kotak isian di dasbor: label kecil di atas, nilai besar di bawah. */
-@utility ubin {
-  @apply relative flex min-w-0 cursor-text flex-col justify-between rounded-2xl border border-line bg-isian px-3.5 pt-3 pb-1 text-[13.5px] leading-tight text-soft focus-within:outline-3 focus-within:outline-ink;
-  & :is(input, select) { @apply mt-1 min-h-11 w-full min-w-0 rounded-lg bg-transparent p-0 text-lg font-bold tracking-tight text-ink outline-none; }
-  & select { padding-right: 24px; background-position: right 0 center; background-color: transparent; }
-  & option, & optgroup { background: var(--field); font-size: 16px; font-weight: 400; }
+/* Dua pilihan berdampingan di dalam panel. Yang aktif berwarna panel, supaya oranye tinggal untuk tombol utama. */
+@utility segmen {
+  @apply grid grid-flow-col auto-cols-fr gap-1 rounded-[14px] bg-bg p-1;
+  & > button { @apply min-h-11 cursor-pointer rounded-[10px] px-2 text-[13px] leading-tight md:px-3.5 md:text-sm md:leading-tight font-semibold text-soft aria-pressed:bg-field aria-pressed:text-ink aria-pressed:shadow-sm; }
 }
 @utility tautan { @apply inline-flex min-h-11 items-center font-bold text-aksen underline underline-offset-4; }
 

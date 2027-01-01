@@ -3,7 +3,8 @@ import { namaFase, NK, NN, T } from './data'
 import { calc, type Hasil, type Kerja, type NilaiNutrisi } from './hitung'
 import { catatanTernak } from './strain'
 
-export const PERINGATAN_KALSIUM = 'Pakan fase prelayer dan bertelur tinggi kalsium. Jangan diberikan ke ternak muda atau pedaging.'
+export const LARANGAN_KALSIUM = 'Jangan diberikan ke ternak muda atau pedaging.'
+export const PERINGATAN_KALSIUM = `Pakan fase prelayer dan bertelur tinggi kalsium. ${LARANGAN_KALSIUM}`
 export const desimal = (k: (typeof NK)[number]) => (k === 'em' ? 0 : k === 'pk' || k === 'sk' ? 1 : 2)
 /** Selisih dari batas yang dilanggar beserta satuannya, misalnya "1,5%". Kosong bila cukup atau batasnya tidak diatur. */
 export function teksSelisih(n: NilaiNutrisi): string {

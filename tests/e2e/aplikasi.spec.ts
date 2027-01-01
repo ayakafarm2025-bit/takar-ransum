@@ -61,6 +61,7 @@ test('isi campuran menampilkan persen dan berat yang ikut berubah', async ({ pag
   const isi = page.getByTestId('komposisi')
   const jagung = isi.getByRole('row').filter({ hasText: 'Jagung giling' })
   await expect(jagung).toHaveText('Jagung giling44,81%44,81 kg')
+  await expect(isi.getByRole('row').nth(6)).toHaveText('5 bahan lain2,51%2,51 kg')
   await expect(isi.getByRole('row').last()).toHaveText('Total100,00%100,00 kg')
   await page.getByLabel('Sekali campur (kg)').fill('250')
   await expect(jagung).toHaveText('Jagung giling44,81%112,03 kg')
@@ -251,6 +252,46 @@ test('salin WhatsApp dan cetak', async ({ page, context }) => {
   await expect(page.locator('.lembar-cetak')).toContainText('Jagung giling')
 })
 
+test('di tablet data ternak ada di atas hasil, dan keduanya muat satu layar', async ({ page }) => {
+  await page.setViewportSize({ width: 1198, height: 755 })
+  await buka(page)
+  const hasil = page.getByLabel('Hasil hitungan')
+  await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
+  await page.getByLabel('Umur per minggu').selectOption('25')
+  await expect(hasil).toContainText('Semua nutrisi cukup')
+  const data = (await page.getByLabel('Jumlah ternak (ekor)').boundingBox())!
+  const kotak = (await hasil.boundingBox())!
+  expect(data.y + data.height).toBeLessThan(kotak.y)
+  expect(kotak.y + kotak.height).toBeLessThanOrEqual(755)
+  // Tulisan di dalam petak tidak boleh terpotong di ukuran mana pun, juga untuk nama terpanjang
+  const terpotong = () => page.locator('.petak .isi').evaluateAll((x) => x.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => e.textContent))
+  for (const jenis of ['Ayam kampung', 'Ayam petelur', 'Bebek pedaging']) {
+    await page.getByLabel('Jenis unggas').selectOption({ label: jenis })
+    if (jenis === 'Ayam petelur') await page.getByLabel('Fase umur').selectOption({ label: 'Setelah puncak, di atas 50 minggu' })
+    for (const width of [360, 768, 941, 1100, 1198]) {
+      await page.setViewportSize({ width, height: 755 })
+      await periksaTataLetak(page)
+      expect(await terpotong()).toEqual([])
+    }
+  }
+  await hasil.getByRole('button', { name: 'Target nutrisi' }).click()
+  await expect(page.locator('#nutrisi')).toBeInViewport()
+})
+
+test('bahan di luar batas ditandai pada barisnya', async ({ page }) => {
+  await page.setViewportSize({ width: 1198, height: 755 })
+  await buka(page)
+  await page.getByRole('button', { name: 'Atur sendiri' }).click()
+  const baris = (n: string) => page.getByRole('row').filter({ has: page.getByLabel('Kg ' + n, { exact: true }) })
+  await expect(baris('Tepung ikan')).toContainText('maks 6%')
+  await page.getByLabel('Kg Tepung ikan', { exact: true }).fill('12')
+  await expect(baris('Tepung ikan').getByText('di atas 6%').last()).toBeVisible()
+  await expect(page.getByTestId('status')).toContainText('Di luar batas bahan: Tepung ikan (maks 6%)')
+  await page.setViewportSize({ width: 360, height: 740 })
+  await expect(baris('Tepung ikan').getByText('di atas 6%').first()).toBeVisible()
+  await periksaTataLetak(page)
+})
+
 test('ayam kampung memakai acuan KUB dan asal angkanya disebutkan', async ({ page }) => {
   await buka(page)
   await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
@@ -262,7 +303,7 @@ test('ayam kampung memakai acuan KUB dan asal angkanya disebutkan', async ({ pag
 test('umur ayam kampung bisa dipilih per minggu dan hanya mengubah jumlah makan', async ({ page }) => {
   await buka(page)
   const minggu = page.getByLabel('Umur per minggu')
-  const makan = page.getByLabel('Makan (gram/ekor/hari)')
+  const makan = page.getByLabel('Makan per ekor (gram/hari)')
   await expect(minggu).toHaveCount(0)
   await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
   await expect(minggu.locator('option')).toHaveCount(6)
@@ -415,7 +456,7 @@ test('starter ayam kampung acuan KUB-1 bisa diganti ke KUB-2 tanpa kehilangan mi
   await page.getByRole('button', { name: 'Pakai target baru' }).click()
   await expect(page.getByText('Rp7.131', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Umur per minggu')).toHaveValue('3')
-  await expect(page.getByLabel('Makan (gram/ekor/hari)')).toHaveValue('20')
+  await expect(page.getByLabel('Makan per ekor (gram/hari)')).toHaveValue('20')
 })
 
 test('ayam petelur punya 6 fase urut umur, prelayer memberi peringatan kalsium', async ({ page }) => {
@@ -424,12 +465,12 @@ test('ayam petelur punya 6 fase urut umur, prelayer memberi peringatan kalsium',
   await expect(fase.locator('option')).toHaveText(['Prestarter, 0–4 minggu', 'Starter, 5–10 minggu', 'Dara, 11–16 minggu', 'Prelayer, 17–18 minggu', 'Produksi, 19–50 minggu', 'Setelah puncak, di atas 50 minggu'])
   await fase.selectOption({ label: 'Prelayer, 17–18 minggu' })
   await expect(page.getByText('Rp6.533', { exact: true })).toBeVisible()
-  await expect(page.getByText('Pakan fase prelayer dan bertelur tinggi kalsium').first()).toBeVisible()
+  await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging')).toBeVisible()
   await fase.selectOption({ label: 'Dara, 11–16 minggu' })
-  await expect(page.getByText('Pakan fase prelayer dan bertelur tinggi kalsium')).toHaveCount(0)
+  await expect(page.getByText('Jangan diberikan ke ternak muda atau pedaging')).toHaveCount(0)
   await page.getByLabel('Jenis unggas').selectOption({ label: 'Ayam kampung' })
   await fase.selectOption('0')
-  await expect(page.getByLabel('Makan (gram/ekor/hari)')).toHaveValue('16,25')
+  await expect(page.getByLabel('Makan per ekor (gram/hari)')).toHaveValue('16,25')
 })
 
 /** Server sendiri supaya uji bisa menerbitkan versi berikutnya. */
